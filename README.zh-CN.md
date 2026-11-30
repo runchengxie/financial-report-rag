@@ -44,6 +44,8 @@ uv run financial-report-rag growth --company "Orbit Widgets" --year 2024 --as-of
 
 ## 真实报告检索与中文界面
 
+结果优先展示指标卡片、明确财年、中文金额单位与计算说明。原文证据和技术 JSON 放入折叠详情，不再替代答案本身；合成结果始终明确标注。修改查询条件后会隐藏旧结果，重新运行后再展示，避免把历史结果误认为当前查询答案。财务数据不构成模型生成的投资结论。
+
 ```bash
 uv run streamlit run financial_report_rag/ui.py
 ```
