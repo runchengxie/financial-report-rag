@@ -36,7 +36,7 @@ uv run financial-report-rag growth --company "Orbit Widgets" --year 2024 --as-of
 
 This intentionally exits with code 2: the synthetic FY2024 report is published on March 1, 2025.
 
-**Current implementation is a scaffold, not a full RAG assistant.** It uses real LlamaIndex node/retriever APIs, but only deterministic keyword matching over reports selected by structured lookup. It does not search a real corpus or generate answers with an LLM. LangGraph runs the explicit workflow; answers use templates. Only revenue and revenue growth with explicit CLI arguments are supported. There is no arbitrary natural-language understanding, page-level PDF parsing, UI or RAGFlow adapter yet. Generated fictional report filenames are citations, not independently verified real sources.
+**The synthetic command is a scaffold, not a full RAG assistant.** It uses LlamaIndex keyword matching over preselected synthetic reports and LangGraph orchestration with template answers. Separate real PDF retrieval and Chinese UI are described below. There is no arbitrary natural-language understanding or LLM generation. Synthetic filenames are not real disclosure citations.
 
 ## Data boundary
 
@@ -48,7 +48,15 @@ Keep runtime data and generated artifacts under `DATA_ROOT/financial-report-rag`
 uv run streamlit run financial_report_rag/ui.py
 ```
 
-The Chinese interface has separate synthetic calculations, real-report evidence and optional RAGFlow tabs. Downloading the pinned Apple FY2024 report requires network access. It is sourced from an **AnnualReports third-party mirror**, not the issuer host; the manifest also records the SEC provenance URL, manually curated publication date, checksum and usage limitation. Raw PDFs stay outside Git. Search currently uses English lexical BM25 scoring through LlamaIndex, not semantic embeddings; use English queries for this English report. Citations use one-based **PDF page numbers**, not printed page labels. Real-report search is extractive and is not connected to real financial SQL facts.
+The Chinese interface has separate synthetic calculations, real-report evidence and optional RAGFlow tabs. Downloading the pinned Apple FY2024 report requires network access. It is sourced from an **AnnualReports third-party mirror**, not the issuer host; the manifest also records the SEC provenance URL, manually curated publication date, checksum and usage limitation. Raw PDFs stay outside Git. Search currently uses English lexical BM25 scoring through LlamaIndex, not semantic embeddings; use English queries for this English report. Citations use one-based **PDF page numbers**, not printed page labels. Real-report search is extractive. A separate narrow parser now reads consolidated revenue and net income from the pinned Apple statement on PDF page 32 into an external SQLite database. LangGraph links retrieved statement evidence to read-only facts and Decimal growth calculations. Comparative years use the FY2024 report publication cutoff, not their original-year publication dates. This is not a general financial-statement parser.
+
+To reproduce four real-document retrieval/scope smoke checks after downloading through the UI:
+
+```bash
+uv run python -m financial_report_rag.evaluate /absolute/path/to/acquisition/manifest.json
+```
+
+GitHub Actions runs offline tests and lint on PRs; real-report smoke needs a separately acquired PDF and is not part of CI.
 
 Actual smoke: 246 text chunks; answer-free net-sales and net-income queries each retrieved the expected statement amounts on PDF page 32 within top 10. These two manual checks are **not a quality benchmark**. Source SHA256: `ec74758cd767465362c641cf2fd5d8fedd477aed2bf7f62117e67610435dcb88`.
 

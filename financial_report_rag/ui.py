@@ -14,13 +14,15 @@ def main():
         st.caption("仅验证离线收入与增长计算工作流。")
         render_synthetic(st)
     with reports:
-        st.info("真实报告仅提供原文证据检索；不推断或填充 SQL 财务事实。")
+        st.info("真实报告证据与受限财务表解析；比较年度按本报告发布日期可见。")
         st.caption("首次加载将下载固定目录中的 Apple 2024 报告，保存于 DATA_ROOT。")
         if st.button("下载并索引固定报告"):
             try:
                 from financial_report_rag.reports import fetch_report, index_report
                 path, metadata = fetch_report("apple-2024")
                 st.session_state["report_index"] = index_report(path, metadata)
+                st.session_state["report_path"] = path
+                st.session_state["report_metadata"] = metadata
                 st.success("报告索引已就绪")
             except Exception:  # noqa: BLE001 -- UI boundary masks backend secrets.
                 st.error("报告加载失败；请检查服务端配置与网络。详细错误不在界面展示。")
@@ -42,6 +44,18 @@ def main():
                         st.json(hit)
                 except Exception:  # noqa: BLE001 -- UI boundary masks backend secrets.
                     st.error("检索失败；未生成答案。")
+        operation = st.selectbox("真实收入操作", ["value", "growth"])
+        if st.button("解析真实收入 / 增长"):
+            try:
+                from financial_report_rag.facts import build_facts_graph, ingest_facts
+                db = ingest_facts(st.session_state["report_path"], st.session_state["report_metadata"])
+                result = build_facts_graph(db, st.session_state["report_index"]).invoke({
+                    "metric": "revenue", "year": 2024, "as_of": as_of.isoformat(),
+                    "operation": operation,
+                })
+                st.json(result["answer"])
+            except Exception:  # noqa: BLE001 -- fail closed at UI boundary.
+                st.error("请先索引报告；解析或证据验证失败时不生成答案。")
     with remote:
         st.warning("可选 REST 适配器：仅模拟测试，尚未验证真实 RAGFlow 服务。")
         st.caption("地址、密钥和数据集仅由服务端环境变量配置；界面不接受 URL 或密钥。")
