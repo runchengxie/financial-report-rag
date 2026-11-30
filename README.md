@@ -44,6 +44,8 @@ Keep runtime data and generated artifacts under `DATA_ROOT/financial-report-rag`
 
 ## Public report retrieval and Chinese interface
 
+Results are presented as metric cards with explicit fiscal periods, Chinese currency units and calculation explanations. Source excerpts and technical JSON are available in collapsed details rather than replacing the answer. Synthetic results remain prominently labeled. Changing query inputs hides outdated results until rerun; financial figures are not model-generated investment conclusions.
+
 ```bash
 uv run streamlit run financial_report_rag/ui.py
 ```
