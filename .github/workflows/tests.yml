@@ -9,8 +9,8 @@ jobs:
   tests:
     runs-on: ubuntu-latest
     env:
-      DATA_ROOT: ${{ runner.temp }}/financial-demo-data
-      UV_PROJECT_ENVIRONMENT: ${{ runner.temp }}/financial-demo-venv
+      DATA_ROOT: /tmp/financial-demo-data
+      UV_PROJECT_ENVIRONMENT: /tmp/financial-demo-venv
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
