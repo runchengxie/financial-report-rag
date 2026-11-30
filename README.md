@@ -59,8 +59,8 @@ RAGFlow REST configuration uses `RAGFLOW_BASE_URL`, `RAGFLOW_API_KEY`, `RAGFLOW_
 1. Offline synthetic end-to-end pipeline and boundary tests.
 2. Public-report ingestion with page-level provenance and manually verified financial facts.
 3. A versioned evaluation set covering retrieval, numerical accuracy, citation support and refusal.
-4. Optional RAGFlow retrieval adapter and like-for-like evaluation. RAGFlow is **not implemented yet** and is not a mandatory dependency.
-5. A small Chinese interface and optional model integration, only after evidence correctness is tested.
+4. Optional RAGFlow retrieval adapter is mock-tested; live backend and like-for-like evaluation remain pending. RAGFlow is not a mandatory dependency.
+5. Chinese interface is implemented; optional model integration remains pending.
 
 ## What this does not prove
 
