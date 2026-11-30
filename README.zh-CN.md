@@ -42,7 +42,19 @@ uv run financial-report-rag growth --company "Orbit Widgets" --year 2024 --as-of
 
 运行数据和生成产物放在 `DATA_ROOT/financial-report-rag`。不提交真实披露原件、数据库、API 凭证、付费研报或公司私有数据。公开可访问不等于允许再分发；未来接入真实报告时，记录来源 URL、发布日期、校验值，并检查许可与使用条件。
 
-## 后续里程碑
+## 真实报告检索与中文界面
+
+```bash
+uv run streamlit run financial_report_rag/ui.py
+```
+
+中文界面分别展示合成计算、真实报告证据和可选 RAGFlow。固定 Apple FY2024 报告下载需要网络，来源是 **AnnualReports 第三方镜像，不是发行人服务器**。清单另记录 SEC 来源网址、人工维护的披露日期、校验值和使用限制。原始 PDF 不进入 Git。当前是 LlamaIndex 接口下的英文 BM25 词法检索，不是向量语义检索；英文报告请使用英文查询。引用为从 1 开始的 **PDF 页序号**，不是印刷页码。真实报告只返回原文，没有接入真实财务 SQL 数据。
+
+真实样本实测：246 个文本块；不含答案数字的营收、净利润查询均在前 10 条中检索到 PDF 第 32 页的预期金额。两项人工烟测**不是完整质量评测**。源文件 SHA256：`ec74758cd767465362c641cf2fd5d8fedd477aed2bf7f62117e67610435dcb88`。
+
+RAGFlow REST 使用服务端环境变量 `RAGFLOW_BASE_URL`、`RAGFLOW_API_KEY`、`RAGFLOW_DATASET_ID`，不要提交密钥。适配器**仅通过模拟测试**，未连接真实服务，也未完成效果对比；不能认为它与本地检索具有相同的时间或权限过滤保证。
+
+## 路线图（部分起步项已实现）
 
 1. 离线合成数据端到端流程与边界测试。
 2. 带页码来源的公开财报导入，以及人工核对的财务数据。

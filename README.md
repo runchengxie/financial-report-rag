@@ -42,7 +42,19 @@ This intentionally exits with code 2: the synthetic FY2024 report is published o
 
 Keep runtime data and generated artifacts under `DATA_ROOT/financial-report-rag`. Do not commit real disclosures, databases, API credentials, licensed research or private company data. Public accessibility does not itself authorize redistribution. Future real-report inputs need a source URL, publication date, checksum and license/usage assessment.
 
-## Planned milestones
+## Public report retrieval and Chinese interface
+
+```bash
+uv run streamlit run financial_report_rag/ui.py
+```
+
+The Chinese interface has separate synthetic calculations, real-report evidence and optional RAGFlow tabs. Downloading the pinned Apple FY2024 report requires network access. It is sourced from an **AnnualReports third-party mirror**, not the issuer host; the manifest also records the SEC provenance URL, manually curated publication date, checksum and usage limitation. Raw PDFs stay outside Git. Search currently uses English lexical BM25 scoring through LlamaIndex, not semantic embeddings; use English queries for this English report. Citations use one-based **PDF page numbers**, not printed page labels. Real-report search is extractive and is not connected to real financial SQL facts.
+
+Actual smoke: 246 text chunks; answer-free net-sales and net-income queries each retrieved the expected statement amounts on PDF page 32 within top 10. These two manual checks are **not a quality benchmark**. Source SHA256: `ec74758cd767465362c641cf2fd5d8fedd477aed2bf7f62117e67610435dcb88`.
+
+RAGFlow REST configuration uses `RAGFLOW_BASE_URL`, `RAGFLOW_API_KEY`, `RAGFLOW_DATASET_ID` in the server environment. Never commit credentials. This adapter is **mock-tested only**; no real RAGFlow service or comparative evaluation has been run. It is an alternate retrieval interface, not a verified substitute with equivalent time/permission filtering.
+
+## Roadmap (some initial steps implemented)
 
 1. Offline synthetic end-to-end pipeline and boundary tests.
 2. Public-report ingestion with page-level provenance and manually verified financial facts.
