@@ -16,7 +16,7 @@ test('English home, static replay, refusal and Chinese switching', async ({ page
   await expect(page.locator('[data-replay-answer]')).toContainText('391,035');
   await expect(page.locator('[data-replay-result]')).toHaveAttribute('data-status', 'supported');
   await expect(page.locator('[data-replay-source-label]')).toContainText(/mirror/i);
-  await expect(page.locator('[data-replay-date-note]')).toContainText('not live-verified');
+  await expect(page.locator('[data-replay-date-note]')).toContainText('offline registry');
   await page.locator('[data-replay-case="cutoff"]').click();
   await expect(page.locator('[data-replay-result]')).toHaveAttribute('data-status', 'refused');
   await expect(page.locator('[data-replay-cutoff]')).toHaveText('2025-04-02');

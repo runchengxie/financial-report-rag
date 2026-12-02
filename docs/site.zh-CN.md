@@ -2,7 +2,7 @@
 
 [English](site.md) · [项目概览](../README.zh-CN.md)
 
-`site/` 中的 Astro 站点展示已有实验结果，并导入现有文档。[英文站](https://runchengxie.github.io/financial-report-rag/)和[中文站](https://runchengxie.github.io/financial-report-rag/zh-CN/)首次发布对应 PR #6 合并后的 `f22d50a`。当前部署状态见 [Actions](https://github.com/runchengxie/financial-report-rag/actions)。源码仓库已公开。后续源码推送和合并不会自动发布 Pages，发布已审阅的更新需使用下文的手动工作流。
+`site/` 中的 Astro 站点展示已有实验结果，并导入现有文档。[英文站](https://runchengxie.github.io/financial-report-rag/)和[中文站](https://runchengxie.github.io/financial-report-rag/zh-CN/)首次发布对应 PR #6 合并后的 `f22d50a`。当前部署状态见 [Actions](https://github.com/runchengxie/financial-report-rag/actions)。源码仓库已公开。发布已审阅的更新需使用下文的手动工作流。
 
 ## 安装与验证
 
@@ -48,15 +48,15 @@ cp -R "$SITE_OUTPUT_DIR" "$DATA_ROOT/financial-report-rag/site/retained-review/"
 npm run preview -- --host 127.0.0.1 --port 18748
 ```
 
-打开 <http://127.0.0.1:18748/financial-report-rag/> 进行本地预览。线上地址见本页开头的链接。预览须使用构建时相同的路径前缀和输出目录。修改源码时可用 `npm run dev -- --host 127.0.0.1 --port 18749`，与预览分开占用端口。开发服务不能替代构建产物验证。
+打开 <http://127.0.0.1:18748/financial-report-rag/> 进行本地预览。线上地址见本页开头的链接。预览须使用构建时相同的路径前缀和输出目录。修改源码时可用 `npm run dev -- --host 127.0.0.1 --port 18749`，与预览分开占用端口。发布前须单独验证构建产物。
 
 ## 发布内容边界
 
-`/financial-report-rag/` 下仅有 12 条白名单路由，英文首页和文档索引、`zh-CN/` 下的对应中文页面，以及每种语言各四篇文档。文档 ID 为 `guide`、`a-share-models`、`validation-2026-12-02` 和 `validation-a-share-2026-12-02`，来源为对应的 `docs/<id>.md` 与 `docs/<id>.zh-CN.md`。较长的证据正文直接从原文导入。本配置指南属于仓库文档，不新增站点路由。
+`/financial-report-rag/` 下仅有 12 条白名单路由，英文首页和文档索引、`zh-CN/` 下的对应中文页面，以及每种语言各四篇文档。文档 ID 为 `guide`、`a-share-models`、`validation-2026-12-02` 和 `validation-a-share-2026-12-02`，来源为对应的 `docs/<id>.md` 与 `docs/<id>.zh-CN.md`。较长的证据正文直接从原文导入。本配置指南供仓库读者使用，站点路由遵循上述固定白名单。
 
-回放功能在浏览器中选择预先整理的记录，无需 API 密钥或运行时服务。实时财务问答、检索及模型或后端 API 调用均未接入。受支持答案和拒答均保留各自记录的适用范围。实验标签由 Agent 审阅，尚无人工金标准或生产客户验证。
+回放功能完全在浏览器中选择预先整理的记录。实时财务问答、检索和模型调用在本地应用运行。答案和拒答保留各自记录的适用范围。实验标签处于 Agent 审阅阶段，独立人工评测与生产客户验证需要另行开展。
 
-内部 `docs/superpowers/` 计划、原始报告、数据库、模型文件、完整标签、调用轨迹和运行时数据均不在发布白名单中。公开前应同时审阅生成产物和源码。初步源码审计未发现明显凭据，但尚不构成完整的凭据及历史审计。公开仓库尚无 `LICENSE`，许可条款仍需所有者决定。第三方报告和素材继续受各自使用条件约束。正常授权的源码集成遵循既定流程。
+内部 `docs/superpowers/` 计划、原始报告、数据库、模型文件、完整标签、调用轨迹和运行时数据均不在发布白名单中。公开前应同时审阅生成产物和源码。源码审计处于初查阶段，完整凭据与历史审计需单独开展。许可条款待所有者决定后写入 `LICENSE`。第三方报告和素材继续受各自使用条件约束。正常授权的源码集成遵循既定流程。
 
 ## 发布已审阅的更新
 

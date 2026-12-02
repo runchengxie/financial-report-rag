@@ -2,11 +2,11 @@
 
 [English](maintenance-2026-12-02.md) · [项目概览](../README.zh-CN.md)
 
-本轮检查覆盖网页文案、仓库状态和公开接口。修复均有复现依据，已有实验和 fixture 保留。检查没有重新逐函数审计，也没有进入无关仓库。
+本轮检查覆盖网页文案、仓库状态和公开接口。修复均有复现依据，已有实验和 fixture 保留。审阅范围为本仓库的读者文案与已复现边界，逐函数审计属于独立任务。
 
 ## 归属与交付证据
 
-检查开始时，主检出目录位于 `main`，版本为 `f22d50a`，没有已有修改。本任务使用 `docs/plain-language` 分支和独立 worktree。项目没有 `.gitmodules` 条目，也没有已跟踪的 gitlink，无需初始化 submodule 或更新固定版本。
+检查开始时，主检出目录位于 `main`，版本为 `f22d50a`，工作区干净。本任务使用 `docs/plain-language` 分支和独立 worktree。项目独立维护，`.gitmodules` 条目与已跟踪 gitlink 数量均为零，submodule 操作属于本次范围之外。
 
 [PR #4](https://github.com/runchengxie/financial-report-rag/pull/4)、[PR #5](https://github.com/runchengxie/financial-report-rag/pull/5) 和 [PR #6](https://github.com/runchengxie/financial-report-rag/pull/6) 均已核实合并，对应任务分支和 worktree 此前已清理。本轮补齐了计划文件中的完成记录，保留原设计与计划。
 
@@ -28,11 +28,11 @@
 
 项目继续使用 Python `>=3.12,<3.13`，包版本为 `0.1.0`。安装后的 CLI 提供 `demo`、`revenue` 和 `growth`，模块命令保留原参数。派生索引和财务回执继续使用 schema 版本 `1`，意图 fixture 继续使用 `intent-provisional-v1`。
 
-Astro 通过固定文档 ID 读取四组中英文 Markdown。构建产物含十二条路由，以及 HTML、CSS、JavaScript 和 SVG 文件。手动 Pages 工作流消费经过检查的静态产物。仓库没有声明跨仓消费者或 submodule 接口。本轮未检查外部 Python 消费者是否采用新版本，也没有删除 API 或 schema。
+Astro 通过固定文档 ID 读取四组中英文 Markdown。构建产物含十二条路由，以及 HTML、CSS、JavaScript 和 SVG 文件。手动 Pages 工作流消费经过检查的静态产物。已声明的集成范围为本仓库，外部 Python 消费者采用情况需另行检查，已有 API 和 schema 保留。
 
-静态引用和命令仍会使用可选 RAGFlow 适配器、原有 Apple 评测和合成检索器，这些模块均保留。未发现入库的报告、数据库、模型权重、日志或缓存。ignore 规则覆盖开发环境和生成产物，本轮没有扩大 ignore 或测试排除范围。
+静态引用和命令仍会使用可选 RAGFlow 适配器、原有 Apple 评测和合成检索器，这些模块均保留。已跟踪文件清单包含源码、文档、配置和合成测试材料。ignore 规则覆盖开发环境和生成产物，ignore 和测试范围保持原配置。
 
-Ruff 使用现有默认规则集。UI 与评测边界保留广泛异常捕获，用于隐藏原始错误。Pytest 没有显式跳过或预期失败标记。项目没有 coverage 排除项或阈值，也没有必需的 Python 类型检查门禁。站点采用 Astro 严格 TypeScript 配置，仅排除已安装依赖。
+Ruff 使用现有默认规则集。UI 与评测边界保留广泛异常捕获，用于隐藏原始错误。在该检查阶段，Pytest 的显式跳过及预期失败标记均为零，coverage 排除项为零，覆盖率按实测报告。Python 类型检查当时为建议项，后续必需门禁见[评测准备](evaluation-readiness.zh-CN.md)。站点采用 Astro 严格 TypeScript 配置，仅排除已安装依赖。
 
 ## 本地验证
 
@@ -42,21 +42,21 @@ Ruff 使用现有默认规则集。UI 与评测边界保留广泛异常捕获，
 | `ruff check .` | 通过 |
 | 在独立临时数据目录运行 `financial-report-rag demo` | 虚构营收同比为 25.00% |
 | `python -m financial_report_rag.query_evaluate --partition all` | 67 道暂定意图用例的状态与字段全部符合预期 |
-| `npm run check --prefix site` | 没有错误、警告或提示 |
+| `npm run check --prefix site` | 错误、警告和提示均为零 |
 | `npm test --prefix site` | 17 项通过 |
 | 仓库外构建及 `npm run validate --prefix site` | 十二条路由通过路径、文件与发布检查 |
 | Chromium Playwright 站点测试 | 四项通过，覆盖桌面和手机端案例、语言切换及文档跳转 |
-| Coverage.py 运行 Python 测试 | 1,841 条语句覆盖 1,601 条，覆盖率 86.96%，没有排除语句。未启用分支覆盖。 |
-| `npm audit` | 检查当日未报告已知漏洞 |
-| 对 107 个固定版本的已安装包运行 `pip-audit` | 未报告已知漏洞。该环境未安装可选模型依赖。 |
-| 临时运行 `ty check --python <environment> financial_report_rag` | 修改前后均为 18 项诊断，诊断类别相同。该检查尚未纳入必需门禁。 |
+| Coverage.py 运行 Python 测试 | 1,841 条语句覆盖 1,601 条，覆盖率 86.96%，排除语句为零，测量范围为语句覆盖。 |
+| `npm audit` | 检查当日已知漏洞计数为零 |
+| 对 107 个固定版本的已安装包运行 `pip-audit` | 已知漏洞计数为零，检查环境采用基础依赖。 |
+| 临时运行 `ty check --python <environment> financial_report_rag` | 修改前后均为 18 项诊断，诊断类别相同。该检查在记录版本中属于建议项。 |
 
-临时工具环境和留存结果放在 Git 外。合并时另行记录远端 CI 和线上检查。外部参考链接保留，本轮未逐一重测其可访问性。
+临时工具环境和留存结果放在 Git 外。合并时另行记录远端 CI 和线上检查。外部参考链接保留，外链可用性需另行完整联网检查。
 
 ## 剩余事项
 
-类型诊断涉及混合字典推断、检索分数可能为空、第三方图类型和缺失的可选模型包。后续可单独补齐兼容的类型标注，本轮没有添加抑制规则。
+类型诊断涉及混合字典推断、检索分数可能为空、第三方图类型和缺失的可选模型包。后续可单独补齐兼容的类型标注，本轮保留原有诊断报告方式。
 
-E5 评测缓存记录模型哈希、标签和采样身份，尚未显式记录适配器与运行时版本。修改适配器后可能需要使缓存失效，后续可在说明迁移方式后给身份加版本。本轮未改动已有缓存。
+在这次历史检查阶段，E5 缓存身份覆盖模型哈希、标签和采样，适配器与运行时身份版本化列为后续事项。修改适配器后可能需要使缓存失效，后续可在说明迁移方式后给身份加版本。已有缓存保留原样。
 
-真实 RAGFlow 服务和 SEC 在线导入仍待验证。本轮没有重跑依赖真实报告的 A 股实验或模型实验，历史验证文档保留原样本结果及限制。人工金标准和生产客户验证仍缺失。仓库尚未选定许可证。
+真实 RAGFlow 服务和 SEC 在线导入仍待验证。本轮复用既有真实报告和模型实验记录，历史验证文档保留原样本结果及限制。独立人工标注与生产客户验证需另行开展，许可条款待所有者决定。

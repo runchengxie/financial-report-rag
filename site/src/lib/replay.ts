@@ -9,17 +9,17 @@ const sources = {
 
 const catalogs = {
   en: {
-    dateNote: 'Publication dates are curated from the pinned source profiles. They are not live-verified.',
-    title: 'Evidence replay', notice: 'This static replay displays curated cases in your browser. It calls no model and fetches no report.', cases: 'Replay cases',
-    maotai: 'Moutai · FY2024 revenue', apple: 'Apple · FY2024 revenue', cutoff: 'Moutai · before publication', supported: 'Supported by the selected disclosure', refused: 'Refused · disclosure unavailable at cutoff',
-    answer: 'Revenue', company: 'Company', period: 'Fiscal period', published: 'Published', page: 'PDF page', currency: 'Currency', unit: 'Reported unit', source: 'Source identity', cutoffLabel: 'Evidence cutoff', basisLabel: 'Basis', basis: 'The selected report provides the annual revenue directly. The replay applies no calculation or currency conversion.',
+    dateNote: 'Publication dates use offline registry values curated in the pinned source profiles.',
+    title: 'Evidence replay', notice: 'Switch between recorded cases in this static browser replay. Run live questions in the local application.', cases: 'Replay cases',
+    maotai: 'Moutai · FY2024 revenue', apple: 'Apple · FY2024 revenue', cutoff: 'Moutai · before publication', supported: 'Supported by the selected disclosure', refused: 'Refused · disclosure published after cutoff',
+    answer: 'Revenue', company: 'Company', period: 'Fiscal period', published: 'Published', page: 'PDF page', currency: 'Currency', unit: 'Reported unit', source: 'Source identity', cutoffLabel: 'Evidence cutoff', basisLabel: 'Basis', basis: 'The replay quotes annual revenue directly in the selected report’s currency and unit.',
     refusal: 'The selected disclosure was published after the evidence cutoff. The replay refuses a numeric answer as of that date.', quote: 'Short source excerpt', disclosure: 'CNINFO disclosure host', mirror: 'Third-party mirror · AnnualReports', open: 'Open source PDF', unavailable: 'Excluded source · published after cutoff',
   },
   'zh-CN': {
-    dateNote: '披露日期来自固定来源配置中的整理记录，未经实时核验。',
-    title: '证据回放', notice: '静态证据回放。仅在浏览器中切换精选案例，不调用模型，也不获取报告。', cases: '回放案例',
-    maotai: '贵州茅台 · 2024 财年营收', apple: 'Apple · 2024 财年营收', cutoff: '贵州茅台 · 披露前截止', supported: '所选披露支持该结果', refused: '拒答 · 截止日期前尚未披露',
-    answer: '营业收入', company: '公司', period: '财务期间', published: '披露日期', page: 'PDF 页码', currency: '币种', unit: '披露单位', source: '来源标识', cutoffLabel: '证据截止日期', basisLabel: '依据', basis: '直接引用披露的年度营收，未进行计算或汇率换算。',
+    dateNote: '披露日期采用固定来源配置中的离线登记值。',
+    title: '证据回放', notice: '在浏览器切换已记录案例。实时问答在本地应用运行。', cases: '回放案例',
+    maotai: '贵州茅台 · 2024 财年营收', apple: 'Apple · 2024 财年营收', cutoff: '贵州茅台 · 披露前截止', supported: '所选披露支持该结果', refused: '拒答 · 披露日晚于截止日',
+    answer: '营业收入', company: '公司', period: '财务期间', published: '披露日期', page: 'PDF 页码', currency: '币种', unit: '披露单位', source: '来源标识', cutoffLabel: '证据截止日期', basisLabel: '依据', basis: '按所选报告的币种与单位直接引用年度营收。',
     refusal: '所选报告的披露日期晚于证据截止日期。回放拒绝提供截至该日的数值答案。', quote: '来源短摘录', disclosure: '巨潮资讯披露平台', mirror: '第三方镜像 · AnnualReports', open: '打开来源 PDF', unavailable: '已排除来源 · 披露晚于截止日期',
   },
 } as const;

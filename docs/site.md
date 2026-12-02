@@ -2,7 +2,7 @@
 
 [简体中文](site.zh-CN.md) · [Project overview](../README.md)
 
-The Astro site in `site/` presents recorded evidence and imports the existing documentation. The [English site](https://runchengxie.github.io/financial-report-rag/) and [Chinese site](https://runchengxie.github.io/financial-report-rag/zh-CN/) were first published at `f22d50a` after PR #6 merged. Check [Actions](https://github.com/runchengxie/financial-report-rag/actions) for current deployment status. The source repository is public. Later source pushes and merges do not automatically publish Pages. Use the manual workflow below to publish a reviewed update.
+The Astro site in `site/` presents recorded evidence and imports the existing documentation. The [English site](https://runchengxie.github.io/financial-report-rag/) and [Chinese site](https://runchengxie.github.io/financial-report-rag/zh-CN/) were first published at `f22d50a` after PR #6 merged. Check [Actions](https://github.com/runchengxie/financial-report-rag/actions) for current deployment status. The source repository is public. Pages updates follow a separately authorized manual publication workflow. Use the manual workflow below to publish a reviewed update.
 
 ## Install and validate
 
@@ -48,15 +48,15 @@ Run the preview from `site/` in the same shell.
 npm run preview -- --host 127.0.0.1 --port 18748
 ```
 
-Open <http://127.0.0.1:18748/financial-report-rag/> for local preview. The published URLs are linked above. Use the same base and output settings used for the build. For source development, `npm run dev -- --host 127.0.0.1 --port 18749` uses a separate port. It does not replace validation of the built artifact.
+Open <http://127.0.0.1:18748/financial-report-rag/> for local preview. The published URLs are linked above. Use the same base and output settings used for the build. For source development, `npm run dev -- --host 127.0.0.1 --port 18749` uses a separate port. Validate the built artifact separately before publication.
 
 ## Published content boundary
 
-The site publishes exactly 12 allowlisted routes under `/financial-report-rag/`. Each language has a home page, a docs index and four document pages. Chinese routes use `zh-CN/`. The document IDs are `guide`, `a-share-models`, `validation-2026-12-02` and `validation-a-share-2026-12-02`. Their source files are the corresponding `docs/<id>.md` and `docs/<id>.zh-CN.md`. Long evidence prose is imported from those originals. This setup guide is repository documentation and is not an additional site route.
+The site publishes exactly 12 allowlisted routes under `/financial-report-rag/`. Each language has a home page, a docs index and four document pages. Chinese routes use `zh-CN/`. The document IDs are `guide`, `a-share-models`, `validation-2026-12-02` and `validation-a-share-2026-12-02`. Their source files are the corresponding `docs/<id>.md` and `docs/<id>.zh-CN.md`. Long evidence prose is imported from those originals. This setup guide is available as repository documentation. The site routes follow the fixed allowlist above.
 
-The replay selects curated recorded outcomes in the browser. It does not submit live financial questions, run retrieval or call a model/backend API, and needs no API keys or runtime service. Supported answers and refusals retain their recorded scope. Agents reviewed the experiment labels. Human gold labels and production customer validation remain unavailable.
+The replay selects curated recorded outcomes entirely in the browser. Live financial questions, retrieval and model calls run in the local application. Supported answers and refusals retain their recorded scope. Experiment labels are at the agent-review stage. Independent human assessment and production customer validation require separate work.
 
-Internal `docs/superpowers/` plans, raw reports, databases, model files, full labels, traces and runtime data are outside the publication allowlist. Review the generated artifact as well as source before public release. A preliminary source audit found no obvious credentials. A complete credential and history audit remains outstanding. The public repository has no `LICENSE`. The owner still needs to decide its licensing terms. Third-party reports and assets retain their own usage conditions. Ordinary authorized source integration continues under the established workflow.
+Internal `docs/superpowers/` plans, raw reports, databases, model files, full labels, traces and runtime data are outside the publication allowlist. Review the generated artifact as well as source before public release. The source audit is preliminary. A complete credential and history audit is a separate review step. Licensing awaits an owner decision and addition of a `LICENSE` file. Third-party reports and assets retain their own usage conditions. Ordinary authorized source integration continues under the established workflow.
 
 ## Publish a reviewed update
 

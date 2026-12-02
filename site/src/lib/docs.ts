@@ -12,14 +12,14 @@ const catalog: Record<Locale, Record<DocId, { title: string; description: string
   en: {
     guide: { title: 'Guide', description: 'Reproduce the Apple FY2024 workflow and check its rule scope. The guide explains evidence cutoffs and refusals.' },
     'a-share-models': { title: 'A-share reports and local models', description: 'Reproduce the workflow for six pinned annual reports. Check CNY metric definitions and local model comparisons.' },
-    'validation-2026-12-02': { title: 'Exploration validation', description: 'The 2026-12-02 record covers one Apple report. It documents synthetic tests and local real-PDF checks, including unvalidated areas.' },
-    'validation-a-share-2026-12-02': { title: 'A-share validation', description: 'The 2026-12-02 record covers six reports and 60 provisional cases cross-reviewed by agents. It has no human gold standard or blind holdout.' },
+    'validation-2026-12-02': { title: 'Exploration validation', description: 'The 2026-12-02 record covers one Apple report. It documents synthetic tests and local real-PDF checks, with further validation listed as pending.' },
+    'validation-a-share-2026-12-02': { title: 'A-share validation', description: 'The 2026-12-02 record covers six reports and 60 provisional cases cross-reviewed by agents. Human gold-standard review and blind holdout evaluation remain pending.' },
   },
   'zh-CN': {
     guide: { title: '使用指南', description: '复现 Apple 2024 财年工作流程，查看规则支持范围。指南说明证据截止日期和拒答行为。' },
     'a-share-models': { title: 'A 股年报与本地模型', description: '复现六份固定年报的工作流程，核对人民币指标口径和本地模型对比结果。' },
-    'validation-2026-12-02': { title: '探索验证记录', description: '2026-12-02 的记录覆盖一份 Apple 年报，说明合成测试和真实 PDF 本地检查的结果，并列出未验证范围。' },
-    'validation-a-share-2026-12-02': { title: 'A 股验证记录', description: '2026-12-02 的记录覆盖六份年报和 60 个暂定用例，由智能体交叉复核。评测未采用人工金标准或盲测留出集。' },
+    'validation-2026-12-02': { title: '探索验证记录', description: '2026-12-02 的记录覆盖一份 Apple 年报，说明合成测试和真实 PDF 本地检查的结果，并列出待验证范围。' },
+    'validation-a-share-2026-12-02': { title: 'A 股验证记录', description: '2026-12-02 的记录覆盖六份年报和 60 个暂定用例，由智能体交叉复核。人工金标准复核与盲测留出集评估处于待开展阶段。' },
   },
 };
 

@@ -130,7 +130,7 @@ def test_question_without_report_and_locale_fallback():
     assert not app.exception
     assert any('Load and index' in item.value for item in app.warning)
     assert not app.metric
-    assert any('No model is called' in item.value for item in app.info)
+    assert any('Offline rule-based planner' in item.value for item in app.info)
 
 
 def test_question_uses_loaded_report_and_translates_status(monkeypatch):
