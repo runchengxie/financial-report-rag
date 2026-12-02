@@ -38,7 +38,7 @@ cp -R "$SITE_OUTPUT_DIR" "$DATA_ROOT/financial-report-rag/site/retained-review/"
 
 每次审阅使用新的留存目录，避免混合多次构建产物。
 
-`check` 检查 Astro/TypeScript，`test` 运行 Node 单元测试。`validate` 要求输出与 12 条路由的精确白名单一致，并检查项目路径前缀下的链接。它拒绝符号链接及未知资源扩展名，只允许 HTML、CSS、JS 和 SVG 文件。它也检查部分私人路径和未发布内容。Playwright 会自行在 18748 端口启动预览，测试桌面和移动布局及行为。请保持该端口空闲，先停止单独启动的预览，再运行浏览器测试。这些检查覆盖部分发布边界，完整的安全或许可审计仍在其范围之外。
+`check` 检查 Astro/TypeScript，`test` 运行 Node 单元测试。`validate` 要求输出与 16 条路由的精确白名单一致，并检查项目路径前缀下的链接。它拒绝符号链接及未知资源扩展名，只允许 HTML、CSS、JS 和 SVG 文件。它也检查部分私人路径和未发布内容。Playwright 会自行在 18748 端口启动预览，测试桌面和移动布局及行为。请保持该端口空闲，先停止单独启动的预览，再运行浏览器测试。这些检查覆盖部分发布边界，完整的安全或许可审计仍在其范围之外。
 
 ## 预览构建产物
 
@@ -52,7 +52,7 @@ npm run preview -- --host 127.0.0.1 --port 18748
 
 ## 发布内容边界
 
-`/financial-report-rag/` 下仅有 12 条白名单路由，英文首页和文档索引、`zh-CN/` 下的对应中文页面，以及每种语言各四篇文档。文档 ID 为 `guide`、`a-share-models`、`validation-2026-12-02` 和 `validation-a-share-2026-12-02`，来源为对应的 `docs/<id>.md` 与 `docs/<id>.zh-CN.md`。较长的证据正文直接从原文导入。本配置指南供仓库读者使用，站点路由遵循上述固定白名单。
+`/financial-report-rag/` 下仅有 16 条白名单路由，英文首页和文档索引、`zh-CN/` 下的对应中文页面，以及每种语言各六篇文档。文档 ID 为 `guide`、`poc`、`human-run`、`a-share-models`、`validation-2026-12-02` 和 `validation-a-share-2026-12-02`，来源为对应的 `docs/<id>.md` 与 `docs/<id>.zh-CN.md`。较长的证据正文直接从原文导入。本配置指南供仓库读者使用，站点路由遵循上述固定白名单。
 
 回放功能完全在浏览器中选择预先整理的记录。实时财务问答、检索和模型调用在本地应用运行。答案和拒答保留各自记录的适用范围。实验标签处于 Agent 审阅阶段，独立人工评测与生产客户验证需要另行开展。
 

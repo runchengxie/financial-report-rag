@@ -45,3 +45,15 @@ test('deep documentation links stay under the project base and locale', async ({
   await overview.click();
   await expect(page.getByRole('heading', { level: 1 })).toContainText('财报问答演示。');
 });
+
+test('PoC and blind-run handoff pages switch language and remain readable', async ({ page }) => {
+  for (const id of ['poc', 'human-run']) {
+    await page.goto(`${base}docs/${id}/`);
+    await expect(page.locator('article h1')).toBeVisible();
+    await page.locator('[data-language-switch]').click();
+    await expect(page).toHaveURL(`${base}zh-CN/docs/${id}/`);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN');
+    await expect(page.locator('article h1')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+  }
+});

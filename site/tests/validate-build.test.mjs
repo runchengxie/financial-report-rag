@@ -4,7 +4,7 @@ import { mkdtemp, mkdir, writeFile, rename, rm, symlink } from 'node:fs/promises
 import { tmpdir } from 'node:os';
 import { join, basename } from 'node:path';
 import { spawnSync } from 'node:child_process';
-const routes=['','docs/','docs/guide/','docs/a-share-models/','docs/validation-2026-12-02/','docs/validation-a-share-2026-12-02/'];
+const routes=['','docs/','docs/guide/', 'docs/poc/', 'docs/human-run/','docs/a-share-models/','docs/validation-2026-12-02/','docs/validation-a-share-2026-12-02/'];
 async function fixture(run) {
   const output=await mkdtemp(join(tmpdir(),'financial-site-boundary-'));
   try {

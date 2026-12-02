@@ -37,6 +37,8 @@ The operator saves application answers separately using schema `human-evaluation
 python -m financial_report_rag.human_evaluation score --directory "$DATA_ROOT/financial-report-rag/human-evaluation/frozen-v1" --answers "$DATA_ROOT/financial-report-rag/human-evaluation/answers-v1.json" --output "$DATA_ROOT/financial-report-rag/human-evaluation/score-v1.json"
 ```
 
+The [offline A-share runner](human-run.md) executes the question export against an acquired corpus and writes scoring-compatible answers with raw run evidence. Other application paths require their own documented adapter.
+
 The custodian scores only after outputs have been saved. The score binds answer bytes and the frozen manifest. Each file is read once so parsing and hashing use the same bytes even if the path is replaced during scoring. Exact action agreement is required. Numeric answers require an absolute Decimal difference no greater than the declared `absolute_tolerance`, with exact equality by default. Period, currency, unit and the full set of report hash and page pairs must still agree exactly. Only the tolerance declared before freezing is used. Prose quality requires separate review. Invalid or incomplete submissions stop scoring with a validation error.
 
 ## Limits

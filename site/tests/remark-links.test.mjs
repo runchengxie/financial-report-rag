@@ -36,3 +36,10 @@ test('rewrites reference definitions without modifying code', () => {
   assert.equal(tree.children[1].value, '[guide](guide.md)');
   assert.equal(tree.children[2].value, '[guide](guide.md)');
 });
+
+test('routes PoC and blind-run instructions in both languages', () => {
+  for (const id of ['poc', 'human-run']) {
+    assert.equal(rewrite(`${id}.md`), `/financial-report-rag/docs/${id}/`);
+    assert.equal(rewrite(`${id}.zh-CN.md`), `/financial-report-rag/zh-CN/docs/${id}/`);
+  }
+});

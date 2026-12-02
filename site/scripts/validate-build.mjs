@@ -14,7 +14,7 @@ async function walk(path) {
 }
 const files = await walk(output);
 const html = files.filter(file => file.endsWith('.html'));
-const routes = ['', 'docs/', 'docs/guide/', 'docs/a-share-models/', 'docs/validation-2026-12-02/', 'docs/validation-a-share-2026-12-02/'];
+const routes = ['', 'docs/', 'docs/guide/', 'docs/poc/', 'docs/human-run/', 'docs/a-share-models/', 'docs/validation-2026-12-02/', 'docs/validation-a-share-2026-12-02/'];
 const expected = ['', 'zh-CN/'].flatMap(locale => routes.map(route => `${locale}${route}index.html`));
 assert.deepEqual(html.map(file => relative(output, file).replaceAll('\\', '/')).sort(), expected.sort(), 'Published routes must match the reviewed allowlist');
 for (const file of files) {

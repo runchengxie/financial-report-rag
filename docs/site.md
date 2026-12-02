@@ -38,7 +38,7 @@ cp -R "$SITE_OUTPUT_DIR" "$DATA_ROOT/financial-report-rag/site/retained-review/"
 
 Use a new retention directory for each review to avoid combining artifacts.
 
-`check` checks Astro/TypeScript. `test` runs the Node unit tests. `validate` requires the exact 12-route allowlist and checks project-base links. It rejects symlinks and unknown asset extensions, allowing HTML, CSS, JS and SVG files only. It also checks for selected private paths and unpublished content. Playwright starts its own preview on port 18748 and tests desktop/mobile behavior. Keep that port free. Stop a separately running preview before running browser tests. These checks cover selected publication boundaries. A comprehensive security or licensing audit remains outside their scope.
+`check` checks Astro/TypeScript. `test` runs the Node unit tests. `validate` requires the exact 16-route allowlist and checks project-base links. It rejects symlinks and unknown asset extensions, allowing HTML, CSS, JS and SVG files only. It also checks for selected private paths and unpublished content. Playwright starts its own preview on port 18748 and tests desktop/mobile behavior. Keep that port free. Stop a separately running preview before running browser tests. These checks cover selected publication boundaries. A comprehensive security or licensing audit remains outside their scope.
 
 ## Preview the built artifact
 
@@ -52,7 +52,7 @@ Open <http://127.0.0.1:18748/financial-report-rag/> for local preview. The publi
 
 ## Published content boundary
 
-The site publishes exactly 12 allowlisted routes under `/financial-report-rag/`. Each language has a home page, a docs index and four document pages. Chinese routes use `zh-CN/`. The document IDs are `guide`, `a-share-models`, `validation-2026-12-02` and `validation-a-share-2026-12-02`. Their source files are the corresponding `docs/<id>.md` and `docs/<id>.zh-CN.md`. Long evidence prose is imported from those originals. This setup guide is available as repository documentation. The site routes follow the fixed allowlist above.
+The site publishes exactly 16 allowlisted routes under `/financial-report-rag/`. Each language has a home page, a docs index and six document pages. Chinese routes use `zh-CN/`. The document IDs are `guide`, `poc`, `human-run`, `a-share-models`, `validation-2026-12-02` and `validation-a-share-2026-12-02`. Their source files are the corresponding `docs/<id>.md` and `docs/<id>.zh-CN.md`. Long evidence prose is imported from those originals. This setup guide is available as repository documentation. The site routes follow the fixed allowlist above.
 
 The replay selects curated recorded outcomes entirely in the browser. Live financial questions, retrieval and model calls run in the local application. Supported answers and refusals retain their recorded scope. Experiment labels are at the agent-review stage. Independent human assessment and production customer validation require separate work.
 

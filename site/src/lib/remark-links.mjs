@@ -1,4 +1,4 @@
-const docIds = new Set(['guide', 'a-share-models', 'validation-2026-12-02', 'validation-a-share-2026-12-02']);
+const docIds = new Set(['guide', 'poc', 'human-run', 'a-share-models', 'validation-2026-12-02', 'validation-a-share-2026-12-02']);
 
 /** Convert only published repository Markdown links to static site routes. */
 export default function remarkLinks({ base = '/' } = {}) {

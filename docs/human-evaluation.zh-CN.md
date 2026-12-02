@@ -37,6 +37,8 @@ python -m financial_report_rag.human_evaluation export --directory "$DATA_ROOT/f
 python -m financial_report_rag.human_evaluation score --directory "$DATA_ROOT/financial-report-rag/human-evaluation/frozen-v1" --answers "$DATA_ROOT/financial-report-rag/human-evaluation/answers-v1.json" --output "$DATA_ROOT/financial-report-rag/human-evaluation/score-v1.json"
 ```
 
+[离线 A 股运行器](human-run.zh-CN.md)使用导出问题和已获取语料执行问答，保存评分所需答案及原始运行记录。其他应用路径需配套有说明的转换程序。
+
 保管人仅在输出保存后评分。评分记录绑定答案文件内容和冻结清单。每个文件只读取一次，解析和哈希计算使用同一份字节，即使评分期间文件路径对应的内容被替换也不受影响。操作必须完全一致。数值回答的 Decimal 绝对差须不大于声明的 `absolute_tolerance`，默认要求精确相等。期间、币种、单位及全部报告哈希与页码对的集合仍须完全一致。仅使用冻结前声明的容差，文字表达质量需另行审阅。无效或不完整的提交会触发校验错误并终止评分。
 
 ## 局限
