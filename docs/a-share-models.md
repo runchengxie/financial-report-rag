@@ -108,6 +108,8 @@ This verifies revenue, stale-result clearing, selected-report isolation, profit 
 
 Retained exploration evidence is under `DATA_ROOT/financial-report-rag/experiments/20261202-a-share/`: source receipts and PDFs, source labels and independent cross-review, engine/rules/model results, actual embedding results and browser artifacts. Do not treat these artifacts as a publicly redistributable dataset. Full end-to-end citations/financial correctness beyond the pinned annual-summary scope, stronger model selection, broader report formats, quarterly parsing, OCR and production deployment remain separate extensions.
 
+[Validation record](validation-a-share-2026-12-02.md)
+
 ## References
 
 - [CNINFO](https://www.cninfo.com.cn/)

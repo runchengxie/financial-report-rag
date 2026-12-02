@@ -108,6 +108,8 @@ uv run --group browser python scripts/a_share_browser_smoke.py \
 
 本轮证据保存在 `DATA_ROOT/financial-report-rag/experiments/20261202-a-share/`：来源回执和 PDF、来源题集与独立交叉审阅、引擎/规则/模型结果、实际向量结果和浏览器产物。不要将这些产物视为可公开再分发的数据集。固定年度摘要表以外的财务正确性、更多模型、报告格式、季报、OCR 和生产部署仍需另行扩展。
 
+[验证记录](validation-a-share-2026-12-02.zh-CN.md)
+
 ## 参考资料
 
 - [巨潮资讯](https://www.cninfo.com.cn/)
