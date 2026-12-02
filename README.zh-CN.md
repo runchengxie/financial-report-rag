@@ -29,3 +29,5 @@ uv run streamlit run financial_report_rag/ui.py
 本轮审计和检查范围见[维护记录](docs/maintenance-2026-12-02.zh-CN.md)。
 
 静态构建、浏览器检查和手动 Pages 发布流程见[站点配置与发布](docs/site.zh-CN.md)。
+
+类型门禁、缓存迁移和独立人工评测交接见[评测准备与录像说明](docs/evaluation-readiness.zh-CN.md)。

@@ -81,3 +81,17 @@ def test_reordered_years():
 def test_fail_closed(text):
     with pytest.raises(ValueError):
         parse_operations(text)
+
+
+def test_facts_graph_keeps_optional_dictionary_schema(tmp_path):
+    from financial_report_rag.facts import build_facts_graph
+
+    graph = build_facts_graph(tmp_path / 'unused.sqlite', None)
+    expected_types = {
+        'metric': 'string', 'year': 'integer', 'as_of': 'string',
+        'operation': 'string', 'hits': 'array', 'answer': 'object',
+    }
+    for schema in (graph.get_input_jsonschema(), graph.get_output_jsonschema()):
+        assert schema['type'] == 'object'
+        assert not schema.get('required')
+        assert {name: prop['type'] for name, prop in schema['properties'].items()} == expected_types

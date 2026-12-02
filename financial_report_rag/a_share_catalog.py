@@ -1,6 +1,30 @@
 """Pinned CNINFO source profiles; no financial amounts or credentials."""
 
-PROFILES = {'000333-2023': {'announcement_id': '1219429374',
+from typing import TypedDict
+
+
+class ReportProfile(TypedDict):
+    announcement_id: str
+    company: str
+    currency: str
+    fiscal_period: str
+    kind: str
+    org_id: str
+    pdf_page: int
+    prior_column: int
+    published: str
+    sha256: str
+    source_identity: str
+    source_unit: str
+    source_url: str
+    stock_code: str
+    title: str
+    unit: str
+    usage: str
+    year: int
+
+
+PROFILES: dict[str, ReportProfile] = {'000333-2023': {'announcement_id': '1219429374',
                  'company': '美的集团',
                  'currency': 'CNY',
                  'fiscal_period': 'FY2023',

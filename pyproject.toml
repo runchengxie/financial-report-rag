@@ -11,7 +11,11 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["pytest>=8,<10", "ruff>=0.9,<1"]
+dev = [
+    "pytest>=8,<10",
+    "ruff>=0.9,<1",
+    "ty==1.0.0",
+]
 browser = ["playwright>=1.58,<2"]
 models = ["onnxruntime>=1.23,<2", "tokenizers>=0.22,<1"]
 

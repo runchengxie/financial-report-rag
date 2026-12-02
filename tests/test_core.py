@@ -81,3 +81,19 @@ def test_decimal(db):
     facts[0]['value'] = 'NaN'
     with pytest.raises(Refusal):
         growth(facts)
+
+
+def test_graph_keeps_optional_dictionary_schema(db):
+    graph = build_graph(db)
+    expected_types = {
+        'company': 'string', 'year': 'integer', 'as_of': 'string',
+        'operation': 'string', 'facts': 'array', 'evidence': 'array',
+        'answer': 'string', 'error': 'string', 'trace': 'array',
+    }
+    for schema in (graph.get_input_jsonschema(), graph.get_output_jsonschema()):
+        assert schema['type'] == 'object'
+        assert not schema.get('required')
+        assert {name: prop['type'] for name, prop in schema['properties'].items()} == expected_types
+    result = invoke(db)
+    assert isinstance(result, dict)
+    assert set(result) == set(expected_types) - {'error'}

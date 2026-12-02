@@ -76,3 +76,16 @@ def test_labels_must_reference_existing_in_scope_nodes(relevant):
             'fiscal_period': 'FY2023', 'relevant_ids': relevant}
     with pytest.raises(ValueError):
         evaluate_queries(nodes, [case])
+
+
+def test_missing_retrieval_score_is_rejected(monkeypatch):
+    from llama_index.core.schema import NodeWithScore
+
+    from financial_report_rag.reports import ReportRetriever
+
+    evidence = node('a')
+    monkeypatch.setattr(ReportRetriever, 'retrieve',
+                        lambda self, query: [NodeWithScore(node=evidence)])
+    with pytest.raises(ValueError, match='Score not set'):
+        compare_retrieval([evidence], 'revenue', company='Apple',
+                          as_of='2024-12-01', fiscal_period='FY2023')

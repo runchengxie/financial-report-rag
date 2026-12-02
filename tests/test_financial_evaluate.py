@@ -146,3 +146,17 @@ def test_cli_success_contract(tmp_path, monkeypatch, capsys, scenario, expected_
         assert result['numeric']['accuracy'] is None
         assert result['citation']['accuracy'] is None
         assert result['refusal']['recall'] == 1
+
+
+@pytest.mark.parametrize('status', ['refused', 'unsupported', 'clarify'])
+def test_nonanswer_payload_cannot_satisfy_numeric_or_citation_target(status):
+    result = financial_evaluate.evaluate_cases(
+        [value_case('bad'), value_case('good')],
+        executor=lambda case: {'status': status, 'answer': 'private-error-body'}
+        if case['id'] == 'bad' else valid_answer())
+    assert result['count'] == 2
+    assert result['numeric']['count'] == result['citation']['count'] == 2
+    assert result['numeric']['correct'] == result['citation']['correct'] == 1
+    assert result['cases'][0]['status'] == status
+    assert result['cases'][0]['actual_value'] is None
+    assert 'private-error-body' not in json.dumps(result)

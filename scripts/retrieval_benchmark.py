@@ -10,7 +10,13 @@ def main():
     from llama_index.core.schema import TextNode
     from pypdf import PdfReader
 
-    from financial_report_rag.embeddings import embed_texts, fingerprint_model
+    from financial_report_rag.embedding_cache import (
+        cache_identity,
+        cache_key,
+        validate_cache,
+        write_cache,
+    )
+    from financial_report_rag.embeddings import embed_texts, embedding_provenance, fingerprint_model
     from financial_report_rag.retrieval_experiment import evaluate_queries
 
     parser = argparse.ArgumentParser(description=__doc__)
@@ -61,24 +67,29 @@ def main():
                       'relevant_ids': relevant})
         partitions.append(case['partition'])
     model_identity = fingerprint_model(args.model_dir)
-    identity = {'model': model_identity, 'source_labels_sha256': hashlib.sha256(args.labels.read_bytes()).hexdigest(),
+    passages = [n.text for n in nodes]
+    queries = [c['query'] for c in cases]
+    identity = cache_identity(
+        model=model_identity,
+        provenance=embedding_provenance(max_length=args.max_length),
+        passages=passages, queries=queries,
+        sample={'source_labels_sha256': hashlib.sha256(args.labels.read_bytes()).hexdigest(),
                 'pages_per_report': args.pages, 'chars': 900, 'stride': 750,
-                'max_length': args.max_length, 'node_ids': [n.node_id for n in nodes]}
-    key = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
+                'node_ids': [n.node_id for n in nodes]},
+    )
+    key = cache_key(identity)
     cache = output / f'vectors-{key}.json'
     start = time.monotonic()
     if cache.exists():
         cached = json.loads(cache.read_text())
-        if cached['identity'] != identity:
-            raise ValueError('Embedding cache identity mismatch')
-        vectors, query_vectors = cached['vectors'], cached['query_vectors']
+        vectors, query_vectors = validate_cache(cached, identity)
     else:
-        vectors = embed_texts([n.text for n in nodes], model_dir=args.model_dir,
+        vectors = embed_texts(passages, model_dir=args.model_dir,
                              kind='passage', max_length=args.max_length)
-        query_vectors = embed_texts([c['query'] for c in cases], model_dir=args.model_dir,
+        query_vectors = embed_texts(queries, model_dir=args.model_dir,
                                    kind='query', max_length=args.max_length)
-        cache.write_text(json.dumps({'identity': identity, 'vectors': vectors,
-                                     'query_vectors': query_vectors}))
+        write_cache(cache, {'identity': identity, 'vectors': vectors,
+                            'query_vectors': query_vectors}, identity)
     embedding_seconds = time.monotonic() - start
     doc_vectors = {node.node_id: vector for node, vector in zip(nodes, vectors, strict=True)}
     for case, vector in zip(cases, query_vectors, strict=True):
@@ -88,7 +99,7 @@ def main():
                for partition in ['all', 'dev', 'holdout']}
     payload = {'scope': 'original value questions; first sampled pages only; source-grounded agent-reviewed labels, not human/blind gold',
                'nodes': len(nodes), 'queries': len(cases), 'pages_per_report': args.pages,
-               'model_identity': model_identity, 'embedding_seconds': round(embedding_seconds, 3),
+               'model_identity': model_identity, 'cache_identity': identity, 'embedding_seconds': round(embedding_seconds, 3),
                'embedding_cache': str(cache), 'results': results,
                'note': 'External-input API labels vectors unverified; this runner actually uses the fingerprinted local ONNX model.'}
     (output / 'results.json').write_text(json.dumps(payload, ensure_ascii=False, indent=2))

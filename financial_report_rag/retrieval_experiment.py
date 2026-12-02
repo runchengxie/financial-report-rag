@@ -70,7 +70,7 @@ def compare_retrieval(nodes, query, *, company, as_of, fiscal_period, top_k=5,
                     key=lambda node: node.node_id)
     hits = ReportRetriever(scoped).retrieve(query) if scoped else []
     lexical = [hit.node.node_id for hit in sorted(
-        hits, key=lambda hit: (-hit.score, hit.node.node_id))][:top_k]
+        hits, key=lambda hit: (-hit.get_score(raise_error=True), hit.node.node_id))][:top_k]
     allowed = {node.node_id for node in scoped}
     external = sorted(allowed & scores.keys(), key=lambda identity: (-scores[identity], identity))[:top_k]
     fused = {}

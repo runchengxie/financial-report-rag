@@ -9,8 +9,17 @@ from __future__ import annotations
 import argparse
 import json
 from collections import Counter
+from typing import NotRequired, TypedDict
 
 from financial_report_rag.query import parse_query
+
+
+class StatusMetrics(TypedDict):
+    count: int
+    status_correct: int
+    exact_correct: int
+    status_accuracy: NotRequired[float | None]
+    exact_accuracy: NotRequired[float | None]
 
 FIXTURE_VERSION = 'intent-provisional-v1'
 AS_OF = '2026-01-01'
@@ -115,7 +124,7 @@ def evaluate(*, partition: str = 'all', planner=parse_query) -> dict:
         raise ValueError('Unknown partition')
     cases = [c for c in CASES if partition == 'all' or c['partition'] == partition]
     counts = Counter(c['partition'] for c in cases)
-    per_status = {s: {'count': 0, 'status_correct': 0, 'exact_correct': 0}
+    per_status: dict[str, StatusMetrics] = {s: {'count': 0, 'status_correct': 0, 'exact_correct': 0}
                   for s in ('ready', 'clarify', 'unsupported')}
     slots = dict.fromkeys(('company', 'year', 'metric', 'operation', 'as_of'), 0)
     failures = []

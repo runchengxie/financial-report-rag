@@ -41,8 +41,9 @@ class RAGFlowRetriever:
 
     @classmethod
     def from_env(cls):
-        return cls(*(os.environ.get(key, "") for key in (
-            "RAGFLOW_BASE_URL", "RAGFLOW_API_KEY", "RAGFLOW_DATASET_ID")))
+        return cls(os.environ.get("RAGFLOW_BASE_URL", ""),
+                   os.environ.get("RAGFLOW_API_KEY", ""),
+                   os.environ.get("RAGFLOW_DATASET_ID", ""))
 
     def retrieve(self, question: str) -> list[Citation]:
         if not question.strip() or len(question) > 4000:

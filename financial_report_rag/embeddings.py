@@ -32,6 +32,38 @@ def fingerprint_model(model_dir) -> dict:
     return {"files": hashes}
 
 
+# Increment when adapter semantics change, including tokenization and pooling.
+ADAPTER_REVISION = "e5-onnx-v1"
+
+
+def embedding_provenance(*, max_length: int = 512, batch_size: int = 8) -> dict:
+    """Resolve optional runtime versions only when explicitly requested.
+
+    Missing distributions raise PackageNotFoundError. Importing the application
+    and fingerprinting weights still require no model dependencies.
+    """
+    import platform
+    from importlib.metadata import version
+
+    return {
+        "adapter": "financial_report_rag.embeddings.embed_texts",
+        "adapter_revision": ADAPTER_REVISION,
+        "runtime": {name: version(name) for name in ("onnxruntime", "tokenizers", "numpy")},
+        "python": platform.python_version(),
+        "configuration": {
+            "provider": "CPUExecutionProvider",
+            "intra_op_num_threads": 2,
+            "inter_op_num_threads": 2,
+            "pooling": "attention-mask-mean-float64",
+            "prefixes": {"query": "query: ", "passage": "passage: "},
+            "normalization": "L2",
+            "padding": "right-batch-longest",
+            "max_length": max_length,
+            "batch_size": batch_size,
+        },
+    }
+
+
 def embed_texts(
     texts, *, model_dir, kind="passage", batch_size=8, max_length=512
 ) -> list[list[float]]:

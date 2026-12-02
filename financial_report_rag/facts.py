@@ -7,10 +7,11 @@ import os
 import re
 import sqlite3
 import tempfile
+from collections.abc import Callable
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
-from typing import TypedDict
+from typing import TypedDict, cast
 
 from langgraph.graph import END, START, StateGraph
 from pypdf import PdfReader
@@ -130,7 +131,12 @@ def build_facts_graph(db, index):
         return {'answer': {'value': str(value), 'unit': 'percent' if state['operation'] == 'growth' else 'USD million',
                            'metric': state['metric'], 'year': state['year'], 'citations': citations}}
 
-    graph = StateGraph(FactState)
+    # LangGraph 1.2.24 accepts this TypedDict schema at runtime. ty 1.0.0
+    # rejects its StateLike bound, which models class key metadata as instance
+    # attributes. Narrow only this third-party constructor typing boundary.
+    # Keep the actual schema class and StateGraph runtime call unchanged.
+    graph_factory = cast(Callable[[type[FactState]], StateGraph], StateGraph)
+    graph = graph_factory(FactState)
     graph.add_node('search', search)
     graph.add_node('calculate', calculate)
     graph.add_edge(START, 'search')

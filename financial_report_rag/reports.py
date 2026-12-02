@@ -119,7 +119,7 @@ class ReportRetriever(BaseRetriever):
                         for t in terms if counts[t])
             if score:
                 results.append(NodeWithScore(node=node, score=score))
-        return sorted(results, key=lambda n: -n.score)
+        return sorted(results, key=lambda n: -n.get_score(raise_error=True))
 
 
 def search_reports(index, query, *, as_of, company=None, fiscal_period=None, top_k=5):

@@ -3,10 +3,11 @@ import argparse
 import json
 import os
 import sqlite3
+from collections.abc import Callable
 from datetime import date
 from decimal import Decimal, DecimalException
 from pathlib import Path
-from typing import TypedDict
+from typing import TypedDict, cast
 
 from langgraph.graph import END, START, StateGraph
 from llama_index.core.retrievers import BaseRetriever
@@ -57,7 +58,7 @@ class KeywordRetriever(BaseRetriever):
             score = len(words & set(node.text.lower().split()))
             if score:
                 results.append(NodeWithScore(node=node, score=float(score)))
-        return sorted(results, key=lambda item: -item.score)
+        return sorted(results, key=lambda item: -item.get_score(raise_error=True))
 
 
 def lookup(db, company, year, cutoff):
@@ -117,7 +118,7 @@ def build_graph(db: Path):
             hits = KeywordRetriever(nodes).retrieve('revenue')
             if len(hits) != len(facts):
                 raise Refusal('Missing report evidence')
-            return {'facts': facts, 'evidence': [h.node.text for h in hits],
+            return {'facts': facts, 'evidence': [h.node.get_content() for h in hits],
                     'trace': ['retrieve', 'parameterized_lookup']}
         except (ValueError, OSError, DecimalException) as exc:
             return {'error': str(exc), 'trace': ['retrieve', 'parameterized_lookup']}
@@ -139,7 +140,12 @@ def build_graph(db: Path):
         return {'answer': 'REFUSED: ' + state['error'],
                 'trace': state.get('trace', []) + ['refuse']}
 
-    graph = StateGraph(State)
+    # LangGraph 1.2.24 accepts this TypedDict schema at runtime. ty 1.0.0
+    # rejects its StateLike bound, which models class key metadata as instance
+    # attributes. Narrow only this third-party constructor typing boundary.
+    # Keep the actual schema class and StateGraph runtime call unchanged.
+    graph_factory = cast(Callable[[type[State]], StateGraph], StateGraph)
+    graph = graph_factory(State)
     graph.add_node('retrieve', retrieve)
     graph.add_node('calculate', calculate)
     graph.add_node('refuse', refuse)

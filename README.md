@@ -29,3 +29,5 @@ Read the [development and demonstration guide](docs/guide.md) for checks, data c
 The [maintenance record](docs/maintenance-2026-12-02.md) documents the latest audit and check scope.
 
 See [site setup and publication](docs/site.md) for static builds, browser checks and the manual Pages workflow.
+
+See [evaluation readiness and recording](docs/evaluation-readiness.md) for the type gate, cache migration and independent human handoff.

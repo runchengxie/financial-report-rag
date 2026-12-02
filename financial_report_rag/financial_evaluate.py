@@ -65,7 +65,8 @@ def evaluate_cases(cases, *, executor):
             row['model_run'] = result['model_run']
         if expected['action'] == 'answer':
             numeric_count += 1
-            answer = result.get('answer', {})
+            answer_payload = result.get('answer', {})
+            answer = answer_payload if isinstance(answer_payload, dict) else {}
             valid = False
             try:
                 actual, target = Decimal(answer.get('value', 'NaN')), Decimal(expected['value'])
