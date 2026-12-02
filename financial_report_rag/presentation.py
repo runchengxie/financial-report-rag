@@ -16,6 +16,10 @@ def format_value(value, unit, locale='en'):
                 if locale == 'zh-CN':
                     number /= 100
                 suffix = translate('format.usd_million', locale)
+            elif unit == 'CNY':
+                if locale == 'zh-CN':
+                    number /= 100000000
+                suffix = translate('format.cny', locale)
             else:
                 suffix = {'percent': '%', 'USD': translate('format.usd', locale)}.get(unit, str(unit))
             return f'{number:,.2f}{suffix}'
@@ -55,6 +59,8 @@ def evidence_card(st, evidence, label=None):
             st.text(evidence['source_identity'])
         if evidence.get('publication_date_provenance'):
             st.caption(t('presentation.provenance'))
+        if evidence.get('source_unit'):
+            st.caption(t('presentation.source_unit', unit=evidence['source_unit']))
         if evidence.get('basis'):
             st.caption(t('presentation.basis'))
         with st.expander(t('presentation.quote'), expanded=False):
@@ -69,7 +75,7 @@ def metric_card(st, answer, synthetic=False):
     st.info(t('presentation.synthetic' if synthetic else 'presentation.real'))
     year = answer.get('year', 2024)
     metric = answer.get('metric')
-    name = t(f'metric.{metric}' if metric in {'revenue', 'net_income'} else 'metric.generic')
+    name = t(f'metric.{metric}' if metric in {'revenue', 'net_income', 'attributable_net_income', 'adjusted_attributable_net_income'} else 'metric.generic')
     growth = answer.get('unit') == 'percent'
     st.metric(f'FY{year} {name}' + (t('presentation.growth') if growth else ''),
               format_value(answer.get('value'), answer.get('unit', ''), locale))
@@ -78,7 +84,10 @@ def metric_card(st, answer, synthetic=False):
     for citation in answer.get('citations', []):
         amount = citation.get('display_amount', citation.get('value'))
         if amount is not None:
-            unit = 'USD million' if not synthetic else f"{citation.get('currency', '')} {citation.get('unit', '')}"
+            unit = citation.get('unit', '')
+            currency = citation.get('currency', '')
+            if currency and unit != currency and not unit.startswith(f'{currency} '):
+                unit = f'{currency} {unit}'.strip()
             st.caption(t('presentation.amount', period=citation.get('fiscal_period', ''),
                          amount=format_value(amount, unit, locale)))
         evidence_card(st, citation)

@@ -92,7 +92,12 @@ def index_report(path, metadata, *, chunk_words=350):
 
 
 def tokens(text):
-    return re.findall(r'[a-z0-9]+', text.lower())
+    terms = re.findall(r'[a-z0-9]+', text.lower())
+    for span in re.findall(r'[\u3400-\u9fff]+', text):
+        terms.extend(span[i:i + 2] for i in range(len(span) - 1))
+        if len(span) == 1:
+            terms.append(span)
+    return terms
 
 
 class ReportRetriever(BaseRetriever):

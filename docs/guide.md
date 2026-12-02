@@ -4,9 +4,9 @@
 
 ## Supported workflow
 
-The numerical assistant currently executes Apple FY2024 revenue/net-income value and year-over-year questions against the supported PDF. Chinese/English question parsing is deterministic and bounded. Use an explicit fiscal year: `Apple FY2024 revenue growth` or `苹果2024财年营收同比增长率`. Missing slots ask for clarification; additional companies, unsupported metrics and ambiguous calendar years do not silently default. The caller controls the evidence cutoff. Parsing Microsoft is not evidence that Microsoft reports are loaded.
+The original numerical workflow executes Apple FY2024 revenue/net-income questions; [the A-share extension](a-share-models.md) adds six pinned annual reports and separate CNY profit definitions. Chinese/English question parsing is deterministic and bounded. Use an explicit fiscal year: `Apple FY2024 revenue growth` or `苹果2024财年营收同比增长率`. Missing slots ask for clarification; additional companies, unsupported metrics and ambiguous calendar years do not silently default. The caller controls the evidence cutoff. Parsing Microsoft is not evidence that Microsoft reports are loaded.
 
-The flow is question → constrained intent → corpus validation → retrieval → read-only lookup → Decimal calculation → cited answer/refusal. A model may eventually supply the four allowlisted slots through `query.validate_plan`; no provider is called today. That validator establishes schema/scope only, not that a model understood a question correctly. There is no model-generated SQL, code, or narrative explanation.
+The flow is question → constrained intent → corpus validation → retrieval → read-only lookup → Decimal calculation → cited answer/refusal. The original `query.validate_plan` validates the Apple/Microsoft schema. The optional local-model extension has a separate strict validator and performs actual loopback model calls; rules remain default. That validator establishes schema/scope only, not that a model understood a question correctly. There is no model-generated SQL, code, or narrative explanation.
 
 ## Setup and routine checks
 
@@ -39,7 +39,7 @@ Keep these evidence classes separate:
 1. Offline synthetic unit/UI tests establish engineering behavior.
 2. `query_evaluate` measures developer-authored intent cases. Its development/holdout split is provisional, not independently labeled financial gold and not proof of general natural-language understanding.
 3. The existing real-PDF smoke checks confirm two curated retrieval amounts and company/publication filtering on a particular source hash. They are not a broad financial benchmark.
-4. SEC parsing and external-vector experiments have offline tests; real-provider results require separate recorded runs.
+4. SEC parsing remains an offline spike. The A-share extension separately records actual local-model and multilingual-embedding runs; see its linked guide.
 
 Run the original real-report smoke against an existing acquisition:
 

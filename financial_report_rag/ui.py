@@ -172,15 +172,40 @@ def render_synthetic(st):
 
 
 def render_question(st):
-    """Execute the bounded offline planner against the current session report."""
+    """Dispatch questions using server-configured planners and cached reports."""
     locale = get_locale(st.session_state)
     def t(key):
         return translate(key, locale)
 
-    st.info(t("question.notice"))
+    market = st.selectbox(t("question.market"), ["apple", "a-share"],
+                          key="question_market", format_func=lambda x: t(f"market.{x}"))
+    planner = st.selectbox(t("question.planner"), ["rules", "local-model"],
+                           key="question_planner", format_func=lambda x: t(f"planner.{x}"))
+    st.info(t("question.model_notice" if planner == "local-model" else f"question.notice.{market}"))
+    selection = None
+    if market == "a-share":
+        st.caption(t("question.a_share_notice"))
+        companies = {"600519": "贵州茅台", "000333": "美的集团", "300750": "宁德时代"}
+        stock_code = st.selectbox(t("question.company"), list(companies),
+                                  key="a_share_stock_code",
+                                  format_func=lambda code: f"{companies[code]} ({code})")
+        year = st.selectbox(t("question.year"), [2024, 2023], key="a_share_year")
+        selection = (stock_code, year)
+        if st.button(t("question.load_a_share"), key="a_share_load"):
+            for key in ("question_result", "a_share_loaded", "a_share_corpus"):
+                st.session_state.pop(key, None)
+            try:
+                from financial_report_rag import a_share
+
+                a_share.load_report(stock_code, year)
+                st.session_state["a_share_corpus"] = str(a_share.corpus_root())
+                st.session_state["a_share_loaded"] = selection
+                st.success(t("question.a_share_ready"))
+            except Exception:  # noqa: BLE001 -- never expose server paths or transport secrets.
+                st.error(t("reports.error"))
     question = st.text_input(t("question.input"), key="question_input")
     cutoff = st.date_input(t("question.cutoff"), value=date.today(), key="question_cutoff")
-    query_key = (question, cutoff.isoformat())
+    query_key = (question, cutoff.isoformat(), market, planner, selection)
     if st.session_state.get("question_key") != query_key:
         st.session_state.pop("question_result", None)
     if st.button(t("question.submit"), key="question_submit"):
@@ -189,7 +214,8 @@ def render_question(st):
             from financial_report_rag.assistant import answer_question
 
             result = answer_question(
-                question, as_of=cutoff.isoformat(),
+                question, as_of=cutoff.isoformat(), market=market, planner=planner,
+                a_share_selection=selection,
                 report_path=st.session_state.get("report_path"),
                 report_metadata=st.session_state.get("report_metadata"),
                 report_index=st.session_state.get("report_index"),

@@ -155,6 +155,7 @@ def test_question_uses_loaded_report_and_translates_status(monkeypatch):
     app.text_input(key='question_input').input('Apple FY2024 revenue').run()
     app.button(key='question_submit').click().run()
     assert captured == {'question': 'Apple FY2024 revenue', 'as_of': date.today().isoformat(),
+                        'market': 'apple', 'planner': 'rules', 'a_share_selection': None,
                         'report_path': 'loaded.pdf', 'report_metadata': {'report_id': 'apple-2024'},
                         'report_index': 'loaded-index'}
     assert any('证据不可用' in item.value for item in app.warning)
@@ -195,3 +196,88 @@ def test_failed_report_load_clears_old_evidence_before_backend(monkeypatch):
     assert app.error
     assert 'secret' not in str([item.value for item in app.error])
     assert not app.metric
+
+
+def test_a_share_first_query_dispatch_and_selection_invalidation(monkeypatch):
+    import sys
+    from types import SimpleNamespace
+
+    calls = []
+    def answer(question, **kwargs):
+        calls.append((question, kwargs))
+        return {'status': 'needs_report', 'code': 'needs_report'}
+    monkeypatch.setitem(sys.modules, 'financial_report_rag.assistant', SimpleNamespace(answer_question=answer))
+    app = AppTest.from_file(str(UI)).run()
+    assert app.selectbox(key='question_market').value == 'apple'
+    assert app.selectbox(key='question_planner').value == 'rules'
+    app.selectbox(key='question_market').select('a-share').run()
+    app.text_input(key='question_input').input('贵州茅台2024年营业收入').run()
+    app.button(key='question_submit').click().run()
+    assert not app.exception
+    assert calls[-1][0] == '贵州茅台2024年营业收入'
+    assert calls[-1][1]['market'] == 'a-share'
+    assert calls[-1][1]['planner'] == 'rules'
+    assert calls[-1][1]['a_share_selection'] == ('600519', 2024)
+    assert any('贵州茅台' in info.value and 'FY2023' in info.value for info in app.info)
+    assert app.session_state['question_result']['status'] == 'needs_report'
+    for key, value in [('question_planner', 'local-model'), ('a_share_stock_code', '000333'),
+                       ('a_share_year', 2023), ('question_market', 'apple')]:
+        app.selectbox(key=key).select(value).run()
+        assert 'question_result' not in app.session_state
+        app.button(key='question_submit').click().run()
+        expected = None if key == 'question_market' else (
+            app.selectbox(key='a_share_stock_code').value, app.selectbox(key='a_share_year').value)
+        assert calls[-1][1]['a_share_selection'] == expected
+    assert calls[-1][1]['planner'] == 'local-model'
+    assert any('model mistakes' in info.value for info in app.info)
+
+
+def test_a_share_explicit_load_and_failure_clear_session(monkeypatch, tmp_path):
+    from financial_report_rag import a_share
+
+    calls = []
+    def load(code, year):
+        calls.append((code, year))
+        if len(calls) > 1:
+            raise RuntimeError('/private/secret')
+        return tmp_path / 'report.pdf', {}
+    monkeypatch.setattr(a_share, 'load_report', load)
+    monkeypatch.setenv('CNINFO_CORPUS_ROOT', str(tmp_path))
+    app = AppTest.from_file(str(UI)).run()
+    app.selectbox(key='question_market').select('a-share').run()
+    assert not calls
+    app.button(key='a_share_load').click().run()
+    assert calls == [('600519', 2024)]
+    assert app.session_state['a_share_loaded'] == ('600519', 2024)
+    assert app.session_state['a_share_corpus'] == str(tmp_path)
+    app.session_state['question_result'] = {'status': 'needs_report'}
+    app.button(key='a_share_load').click().run()
+    assert not app.exception
+    for key in ('question_result', 'a_share_loaded', 'a_share_corpus'):
+        assert key not in app.session_state
+    assert app.error
+    assert 'secret' not in str([item.value for item in app.error])
+
+
+def test_question_conflict_messages_are_localized(monkeypatch):
+    import sys
+    from types import SimpleNamespace
+
+    from financial_report_rag.i18n import translate
+
+    for locale in ('en', 'zh-CN'):
+        for code in ('selected_report_mismatch', 'ambiguous_profit', 'cutoff_conflict',
+                     'model_plan_conflict', 'nonpositive_base'):
+            def answer(*args, code=code, **kwargs):
+                return {'status': 'clarify', 'code': code, 'message': '/private/secret'}
+            monkeypatch.setitem(sys.modules, 'financial_report_rag.assistant',
+                                SimpleNamespace(answer_question=answer))
+            app = AppTest.from_file(str(UI))
+            app.session_state['locale'] = locale
+            app.run()
+            app.button(key='question_submit').click().run()
+            assert not app.exception
+            expected = translate(f'query.code.{code}', locale)
+            assert expected != f'query.code.{code}'
+            assert expected in [item.value for item in app.warning]
+            assert not app.metric

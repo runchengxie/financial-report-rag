@@ -38,3 +38,12 @@ def test_invalid_date_and_limit():
         search_reports(index, 'sales', as_of='yesterday')
     with pytest.raises(ValueError):
         search_reports(index, 'sales', as_of='2024-11-01', top_k=0)
+
+
+def test_chinese_lexical_terms_retrieve_original_evidence():
+    index = ReportRetriever([TextNode(text='合成公司 营业收入 123', metadata={
+        'published': '2024-11-01', 'company': 'Synthetic', 'fiscal_period': 'FY2024',
+        'pdf_page': 7})])
+    hits = search_reports(index, '营业收入', as_of='2024-11-01')
+    assert len(hits) == 1
+    assert hits[0]['pdf_page'] == 7
