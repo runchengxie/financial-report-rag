@@ -2,7 +2,7 @@
 
 [简体中文](site.zh-CN.md) · [Project overview](../README.md)
 
-The Astro site in `site/` presents recorded evidence and existing documentation. The source repository is already public. Authenticated GitHub API verification found Pages disabled (`has_pages: false`), and no site URL is live. No repository visibility change was made or is planned. Building or merging the source does not publish a Pages site.
+The Astro site in `site/` presents recorded evidence and existing documentation. The source repository is public, and GitHub Pages is configured for Actions deployment. Building or merging source does not automatically publish the website: use the reviewed manual workflow below. Check the repository's Actions and Pages settings for current deployment status.
 
 ## Install and validate
 

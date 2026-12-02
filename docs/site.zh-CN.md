@@ -2,7 +2,7 @@
 
 [English](site.md) · [项目概览](../README.zh-CN.md)
 
-`site/` 中的 Astro 站点展示已记录的证据与现有文档。源码仓库已经公开。通过已认证的 GitHub API 核实，Pages 尚未启用（`has_pages: false`），没有已上线的站点地址。此次未改变仓库可见性，也没有改变可见性的计划。构建或合并源码不会发布 Pages 网站。
+`site/` 中的 Astro 站点展示已记录的证据与现有文档。源码仓库已公开，GitHub Pages 已配置为通过 Actions 部署。构建或合并源码不会自动发布网站，需使用下文的手动工作流。当前部署状态以仓库的 Actions 和 Pages 设置为准。
 
 ## 安装与验证
 
