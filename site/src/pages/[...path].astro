@@ -1,0 +1,25 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import Home from '../components/Home.astro';
+import DocsIndex from '../components/DocsIndex.astro';
+import DocPage from '../components/DocPage.astro';
+import { docIds, getDoc } from '../lib/docs';
+import { t } from '../lib/i18n';
+import type { Locale } from '../lib/paths';
+export function getStaticPaths() {
+  return (['en', 'zh-CN'] as const).flatMap(locale => {
+    const prefix = locale === 'en' ? '' : 'zh-CN/';
+    return [
+      { params: { path: prefix.replace(/\/$/, '') || undefined }, props: { locale, kind: 'home', pagePath: '' } },
+      { params: { path: `${prefix}docs` }, props: { locale, kind: 'docs', pagePath: 'docs' } },
+      ...docIds.map(id => ({ params: { path: `${prefix}docs/${id}` }, props: { locale, kind: 'document', pagePath: `docs/${id}`, id } })),
+    ];
+  });
+}
+interface Props { locale: Locale; kind: string; pagePath: string; id?: string }
+const { locale, kind, pagePath, id } = Astro.props;
+const title = kind === 'document' && id ? getDoc(locale, id)?.title : kind === 'docs' ? t(locale, 'docs.title') : undefined;
+---
+<SiteLayout locale={locale} title={title} pagePath={pagePath}>
+  {kind === 'home' ? <Home locale={locale} /> : kind === 'docs' ? <DocsIndex locale={locale} /> : <DocPage locale={locale} id={id!} />}
+</SiteLayout>

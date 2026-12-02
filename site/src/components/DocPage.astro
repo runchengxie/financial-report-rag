@@ -1,0 +1,39 @@
+---
+import { getDoc, getDocs } from '../lib/docs';
+import { pathFor } from '../lib/paths';
+import { t } from '../lib/i18n';
+interface Props { locale: 'en' | 'zh-CN'; id: string }
+const { locale, id } = Astro.props;
+const doc = getDoc(locale, id);
+if (!doc) throw new Error(`Unknown published document: ${id}`);
+const { Content } = doc;
+const headings = doc.getHeadings().filter(({ depth }) => depth === 2 || depth === 3);
+---
+<div class="docs-shell">
+  <aside class="docs-sidebar">
+    <a href={pathFor(locale, 'docs/')}>{t(locale, 'docs.back')}</a>
+    <nav aria-label={t(locale, 'docs.title')}>
+      <ul>
+        {getDocs(locale).map((entry) => (
+          <li><a href={pathFor(locale, `docs/${entry.id}/`)} aria-current={entry.id === id ? 'page' : undefined}>{entry.title}</a></li>
+        ))}
+      </ul>
+    </nav>
+  </aside>
+  <article class="prose">
+    <Content />
+  </article>
+  {headings.length > 0 && (
+    <nav class="toc" aria-label={t(locale, 'docs.onThisPage')}>
+      <h2>{t(locale, 'docs.onThisPage')}</h2>
+      <ul>
+        {headings.map((heading) => (
+          <li class:list={{ 'toc-subheading': heading.depth === 3 }}><a href={`#${heading.slug}`}>{heading.text}</a></li>
+        ))}
+      </ul>
+    </nav>
+  )}
+</div>
+<style>
+  .toc-subheading { margin-inline-start: 1rem; }
+</style>

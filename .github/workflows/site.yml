@@ -1,0 +1,36 @@
+name: Astro showcase validation
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    env:
+      SITE_OUTPUT_DIR: /tmp/financial-site-dist
+      SITE_CACHE_DIR: /tmp/financial-site-cache
+      SITE_TEST_ARTIFACTS: /tmp/financial-site-browser
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci --prefix site
+      - run: npm run check --prefix site
+      - run: npm test --prefix site
+      - run: npm run build --prefix site
+      - run: npm run validate --prefix site
+      - run: npx playwright install --with-deps --only-shell chromium
+        working-directory: site
+      - run: npm run test:browser --prefix site
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: astro-preview-and-checks
+          path: |
+            /tmp/financial-site-dist
+            /tmp/financial-site-browser

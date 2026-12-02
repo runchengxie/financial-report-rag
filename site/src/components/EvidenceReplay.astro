@@ -1,0 +1,78 @@
+---
+import { getReplay, replayIds, type ReplayLocale } from '../lib/replay';
+interface Props { locale?: ReplayLocale }
+const { locale = 'en' } = Astro.props;
+const initial = getReplay(locale);
+const { copy } = initial;
+const cases = replayIds.map(id => getReplay(locale, id));
+const serialized = JSON.stringify(cases).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
+---
+<section class="replay" data-replay data-locale={locale} aria-label={copy.title}>
+  <h2>{copy.title}</h2>
+  <p data-replay-notice>{copy.notice}</p>
+  <div class="replay-tabs" role="group" aria-label={copy.cases}>
+    {cases.map(item => <button type="button" data-replay-case={item.id} aria-pressed={item.id === initial.id ? 'true' : 'false'}>{copy[item.id]}</button>)}
+  </div>
+  <div class="replay-result" data-replay-result data-status={initial.status}>
+    <p role="status" aria-live="polite" aria-atomic="true" data-replay-status>{initial.statusLabel}</p>
+    <h3 data-replay-answer-label>{copy.answer}</h3>
+    <p data-replay-answer>{initial.answer}</p>
+    <dl class="evidence-meta">
+      <dt>{copy.company}</dt><dd data-field="company">{initial.source.company}</dd>
+      <dt>{copy.period}</dt><dd data-field="fiscalPeriod">{initial.source.fiscalPeriod}</dd>
+      <dt>{copy.published}</dt><dd data-field="published">{initial.source.published}</dd>
+      <dt>{copy.page}</dt><dd data-field="page">{initial.source.page}</dd>
+      <dt>{copy.currency}</dt><dd data-field="currency">{initial.source.currency}</dd>
+      <dt>{copy.unit}</dt><dd data-field="unit">{initial.source.unit}</dd>
+      <dt>{copy.source}</dt><dd data-field="identity">{initial.source.identity}</dd>
+      <dt data-replay-cutoff-label hidden>{copy.cutoffLabel}</dt><dd data-replay-cutoff hidden></dd>
+    </dl>
+    <p data-replay-date-note>{copy.dateNote}</p>
+    <p data-replay-source-label>{initial.source.label}</p>
+    <a data-replay-source href={initial.source.url}>{copy.open}</a>
+    <p data-replay-excluded hidden>{copy.unavailable}</p>
+    <p data-replay-basis><strong>{copy.basisLabel}: </strong><span>{initial.basis}</span></p>
+    <div data-replay-quote><p>{copy.quote}</p><blockquote class="sourcequote">{initial.source.excerpt}</blockquote></div>
+  </div>
+  <script type="application/json" data-replay-data set:html={serialized} />
+</section>
+<script>
+  function initializeReplays() {
+    document.querySelectorAll<HTMLElement>('[data-replay]').forEach(root => {
+      if (root.dataset.initialized) return;
+      root.dataset.initialized = 'true';
+      const cases = JSON.parse(root.querySelector('[data-replay-data]')!.textContent!) as ReturnType<typeof import('../lib/replay').getReplay>[];
+      const find = (selector: string) => root.querySelector<HTMLElement>(selector)!;
+      root.querySelectorAll<HTMLButtonElement>('[data-replay-case]').forEach(button => {
+        button.addEventListener('click', () => {
+          const item = cases.find(entry => entry.id === button.dataset.replayCase);
+          if (!item) return;
+          root.querySelectorAll('[data-replay-case]').forEach(other => other.setAttribute('aria-pressed', String(other === button)));
+          find('[data-replay-result]').dataset.status = item.status;
+          find('[data-replay-answer]').textContent = item.answer;
+          find('[data-replay-answer-label]').textContent = item.status === 'refused' ? item.copy.refused : item.copy.answer;
+          for (const key of ['company', 'fiscalPeriod', 'published', 'page', 'currency', 'unit', 'identity'] as const) {
+            find(`[data-field="${key}"]`).textContent = String(item.source[key]);
+          }
+          find('[data-replay-cutoff-label]').hidden = !item.cutoff;
+          find('[data-replay-cutoff]').hidden = !item.cutoff;
+          find('[data-replay-cutoff]').textContent = item.cutoff ?? '';
+          find('[data-replay-source-label]').textContent = item.source.label;
+          (find('[data-replay-source]') as HTMLAnchorElement).href = item.source.url;
+          find('[data-replay-excluded]').hidden = item.status !== 'refused';
+          find('[data-replay-basis] span').textContent = item.basis;
+          find('[data-replay-quote]').hidden = !item.source.excerpt;
+          find('.sourcequote').textContent = item.source.excerpt ?? '';
+          find('[data-replay-status]').textContent = item.statusLabel;
+        });
+      });
+    });
+  }
+  initializeReplays();
+  document.addEventListener('astro:page-load', initializeReplays);
+</script>
+<style>
+  [hidden] { display: none !important; }
+  button:focus-visible, a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+  .evidence-meta dd, .sourcequote { overflow-wrap: anywhere; }
+</style>

@@ -5,3 +5,10 @@ __pycache__/
 *.egg-info/
 dist/
 .env
+
+# Astro dependencies and local generated type metadata
+site/node_modules/
+site/.astro/
+site/dist/
+site/test-results/
+site/playwright-report/

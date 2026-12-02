@@ -1,0 +1,46 @@
+name: Publish reviewed Astro site (manual)
+on:
+  workflow_dispatch:
+    inputs:
+      publish_public_site:
+        description: 'I approve publishing the reviewed static website publicly; this does not change repository visibility.'
+        type: boolean
+        required: true
+        default: false
+permissions:
+  contents: read
+jobs:
+  build:
+    if: ${{ inputs.publish_public_site && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    env:
+      SITE_OUTPUT_DIR: /tmp/financial-pages-dist
+      SITE_CACHE_DIR: /tmp/financial-pages-cache
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci --prefix site
+      - run: npm run check --prefix site
+      - run: npm test --prefix site
+      - run: npm run build --prefix site
+      - run: npm run validate --prefix site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: /tmp/financial-pages-dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy only the reviewed static artifact
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,6 +1,6 @@
 # Financial-report evidence demo
 
-[简体中文](README.zh-CN.md)
+[简体中文](README.zh-CN.md) · [Static showcase setup and review](docs/site.md)
 
 A bounded, traceable financial-report demo combining LlamaIndex retrieval, LangGraph workflows, read-only SQLite queries and Decimal calculations. It is a learning/portfolio project, not investment advice or a production customer deployment.
 

@@ -1,0 +1,29 @@
+---
+import { getDocs } from '../lib/docs';
+import { pathFor } from '../lib/paths';
+import { t } from '../lib/i18n';
+interface Props { locale: 'en' | 'zh-CN' }
+const { locale } = Astro.props;
+const docs = getDocs(locale);
+---
+<section class="docs-index" aria-labelledby="docs-title">
+  <header>
+    <h1 id="docs-title">{t(locale, 'docs.title')}</h1>
+    <p>{t(locale, 'docs.intro')}</p>
+  </header>
+  <ul class="docs-list">
+    {docs.map((doc) => (
+      <li>
+        <h2><a href={pathFor(locale, `docs/${doc.id}/`)}>{doc.title}</a></h2>
+        <p>{doc.description}</p>
+        <a href={pathFor(locale, `docs/${doc.id}/`)} aria-label={`${t(locale, 'docs.read')}: ${doc.title}`}>{t(locale, 'docs.read')} <span aria-hidden="true">→</span></a>
+      </li>
+    ))}
+  </ul>
+</section>
+<style>
+  .docs-list { list-style: none; padding: 0; display: grid; gap: 1.5rem; }
+  .docs-list li { border-top: 1px solid currentColor; padding-block: 1rem; }
+  .docs-list h2 { margin-block: .25rem .75rem; }
+  .docs-list p { max-width: 65ch; }
+</style>

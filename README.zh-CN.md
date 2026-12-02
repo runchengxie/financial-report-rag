@@ -1,6 +1,6 @@
 # 财报证据检索与分析 Demo
 
-[English](README.md)
+[English](README.md) · [静态展示站配置与审阅](docs/site.zh-CN.md)
 
 结合 LlamaIndex 检索、LangGraph 工作流、SQLite 只读查询与 Decimal 计算的可追溯演示项目。用于学习和作品展示，不提供投资建议，也不代表生产客户交付。
 
