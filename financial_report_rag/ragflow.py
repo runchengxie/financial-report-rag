@@ -53,7 +53,10 @@ class RAGFlowRetriever:
                               "Content-Type": "application/json"}, method="POST")
         try:
             with build_opener(_NoRedirect()).open(request, timeout=self._timeout) as response:
-                payload = json.loads(response.read(2_000_001))
+                raw = response.read(2_000_001)
+            if len(raw) > 2_000_000:
+                raise ValueError
+            payload = json.loads(raw)
             if payload.get("code") != 0:
                 raise ValueError
             chunks = payload["data"]["chunks"]

@@ -31,7 +31,7 @@ const serialized = JSON.stringify(cases).replace(/</g, '\\u003c').replace(/>/g, 
     <p data-replay-source-label>{initial.source.label}</p>
     <a data-replay-source href={initial.source.url}>{copy.open}</a>
     <p data-replay-excluded hidden>{copy.unavailable}</p>
-    <p data-replay-basis><strong>{copy.basisLabel}: </strong><span>{initial.basis}</span></p>
+    <p data-replay-basis><span>{copy.basisLabel} · </span><span data-replay-basis-value>{initial.basis}</span></p>
     <div data-replay-quote><p>{copy.quote}</p><blockquote class="sourcequote">{initial.source.excerpt}</blockquote></div>
   </div>
   <script type="application/json" data-replay-data set:html={serialized} />
@@ -60,7 +60,7 @@ const serialized = JSON.stringify(cases).replace(/</g, '\\u003c').replace(/>/g, 
           find('[data-replay-source-label]').textContent = item.source.label;
           (find('[data-replay-source]') as HTMLAnchorElement).href = item.source.url;
           find('[data-replay-excluded]').hidden = item.status !== 'refused';
-          find('[data-replay-basis] span').textContent = item.basis;
+          find('[data-replay-basis-value]').textContent = item.basis;
           find('[data-replay-quote]').hidden = !item.source.excerpt;
           find('.sourcequote').textContent = item.source.excerpt ?? '';
           find('[data-replay-status]').textContent = item.statusLabel;

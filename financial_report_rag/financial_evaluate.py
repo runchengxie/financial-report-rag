@@ -2,8 +2,37 @@
 import argparse
 import json
 import time
+from datetime import date
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
+
+
+def _checked_result(result):
+    """Discard malformed executor payloads before recording evaluation metrics."""
+    if (not isinstance(result, dict) or type(result.get('status')) is not str
+            or result['status'] not in {'answered', 'refused', 'unsupported', 'clarify'}):
+        raise ValueError
+    if result.get('code') is not None and type(result['code']) is not str:
+        raise ValueError
+    json.dumps(result, allow_nan=False)
+    if result['status'] != 'answered' and 'answer' in result:
+        # Preserve refusal denominators and the contradictory-answer marker.
+        return {'status': result['status'], 'answer': {}}
+    if result['status'] == 'answered':
+        answer = result.get('answer')
+        if (not isinstance(answer, dict) or type(answer.get('value')) not in (str, int, float)
+                or type(answer.get('unit')) is not str
+                or not Decimal(answer['value']).is_finite()
+                or not isinstance(answer.get('citations'), list)):
+            raise ValueError
+        for citation in answer['citations']:
+            if (not isinstance(citation, dict) or type(citation.get('sha256')) is not str
+                    or type(citation.get('pdf_page')) is not int or citation['pdf_page'] < 1
+                    or type(citation.get('published')) is not str
+                    or date.fromisoformat(citation['published']).isoformat()
+                    != citation['published']):
+                raise ValueError
+    return result
 
 
 def evaluate_cases(cases, *, executor):
@@ -17,7 +46,7 @@ def evaluate_cases(cases, *, executor):
         seen.add(case['id'])
         start = time.monotonic()
         try:
-            result = executor(case)
+            result = _checked_result(executor(case))
         except Exception:  # noqa: BLE001 -- evaluation records failure, not private exception data.
             result = {'status': 'error'}
         expected = case['expected']
@@ -109,7 +138,10 @@ def main():
                   review_status=payload.get('review_status'),
                   scope='engine uses labelled slots; natural modes use original questions unchanged')
     print(json.dumps(result, ensure_ascii=False, indent=2))
-    return 0 if result['action_accuracy'] == 1 and result['numeric']['accuracy'] == 1 else 1
+    complete = (result['count'] > 0 and result['action_correct'] == result['count']
+                and all(result[key]['correct'] == result[key]['count']
+                        for key in ('numeric', 'citation')))
+    return 0 if complete else 1
 
 
 if __name__ == '__main__':

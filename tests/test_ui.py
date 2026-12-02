@@ -229,7 +229,12 @@ def test_a_share_first_query_dispatch_and_selection_invalidation(monkeypatch):
             app.selectbox(key='a_share_stock_code').value, app.selectbox(key='a_share_year').value)
         assert calls[-1][1]['a_share_selection'] == expected
     assert calls[-1][1]['planner'] == 'local-model'
-    assert any('model mistakes' in info.value for info in app.info)
+    assert any(
+        'The experimental local model can make mistakes.' in info.value
+        and 'Deterministic code performs numerical calculations.' in info.value
+        and 'Verify the answer against the cited report.' in info.value
+        for info in app.info
+    )
 
 
 def test_a_share_explicit_load_and_failure_clear_session(monkeypatch, tmp_path):

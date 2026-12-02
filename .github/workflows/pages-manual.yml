@@ -17,8 +17,8 @@ jobs:
       SITE_OUTPUT_DIR: /tmp/financial-pages-dist
       SITE_CACHE_DIR: /tmp/financial-pages-cache
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: '24'
           cache: npm
@@ -28,7 +28,7 @@ jobs:
       - run: npm test --prefix site
       - run: npm run build --prefix site
       - run: npm run validate --prefix site
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5.0.0
         with:
           path: /tmp/financial-pages-dist
   deploy:
@@ -43,4 +43,4 @@ jobs:
     steps:
       - name: Deploy only the reviewed static artifact
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5.0.1

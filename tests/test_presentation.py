@@ -52,7 +52,7 @@ def test_a_share_metric_and_citation_units(metric, label):
                                     'unit': 'CNY', 'fiscal_period': 'FY2022', 'basis': 'comparative'}]})
     st.metric.assert_called_once_with(f'FY2023 {label}', '1.00亿元')
     captions = [call.args[0] for call in st.caption.call_args_list]
-    assert 'FY2022：2.00亿元' in captions
+    assert 'FY2022，2.00亿元' in captions
     assert any('所选报告' in text for text in captions)
     assert not any('FY2024' in text or '美元' in text for text in captions)
 
@@ -68,8 +68,8 @@ def test_english_citations_follow_fact_units():
                      'citations': [{'display_amount': '100000000', 'currency': 'CNY', 'unit': 'CNY'},
                                    {'display_amount': '391035', 'currency': 'USD', 'unit': 'million'}]})
     captions = [call.args[0] for call in st.caption.call_args_list]
-    assert ': 100,000,000.00 CNY' in captions
-    assert ': 391,035.00 USD million' in captions
+    assert ' · 100,000,000.00 CNY' in captions
+    assert ' · 391,035.00 USD million' in captions
 
 
 @pytest.mark.parametrize('unit', ['元', '千元', '万元'])
@@ -82,17 +82,20 @@ def test_original_table_unit_caption(unit, locale):
     st = MagicMock()
     st.session_state = {'locale': locale}
     evidence_card(st, {'source_unit': unit})
-    expected = (f'Original table unit: {unit}; displayed amounts converted to CNY'
-                if locale == 'en' else f'原表单位：{unit}；展示金额已换算为人民币元（界面以亿元显示）')
+    expected = (f'The original table uses {unit}. Displayed amounts are converted to CNY.'
+                if locale == 'en' else f'原表采用{unit}。展示金额已换算为人民币元，界面以亿元显示。')
     st.caption.assert_any_call(expected)
 
 
-def test_original_table_unit_caption_absent_without_source_unit():
+@pytest.mark.parametrize(('locale', 'prefix'), [
+    ('en', 'The original table uses'), ('zh-CN', '原表采用'),
+])
+def test_original_table_unit_caption_absent_without_source_unit(locale, prefix):
     from unittest.mock import MagicMock
 
     from financial_report_rag.presentation import evidence_card
 
     st = MagicMock()
-    st.session_state = {}
+    st.session_state = {'locale': locale}
     evidence_card(st, {})
-    assert not any('Original table unit:' in call.args[0] for call in st.caption.call_args_list)
+    assert not any(prefix in call.args[0] for call in st.caption.call_args_list)

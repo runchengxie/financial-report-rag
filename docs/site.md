@@ -1,12 +1,12 @@
-# Static showcase: setup and review
+# Static showcase setup and publication
 
 [简体中文](site.zh-CN.md) · [Project overview](../README.md)
 
-The Astro site in `site/` presents recorded evidence and existing documentation. The source repository is public, and GitHub Pages is configured for Actions deployment. Building or merging source does not automatically publish the website: use the reviewed manual workflow below. Check the repository's Actions and Pages settings for current deployment status.
+The Astro site in `site/` presents recorded evidence and imports the existing documentation. The [English site](https://runchengxie.github.io/financial-report-rag/) and [Chinese site](https://runchengxie.github.io/financial-report-rag/zh-CN/) were first published at `f22d50a` after PR #6 merged. Check [Actions](https://github.com/runchengxie/financial-report-rag/actions) for current deployment status. The source repository is public. Later source pushes and merges do not automatically publish Pages. Use the manual workflow below to publish a reviewed update.
 
 ## Install and validate
 
-Use Node.js 24 and npm. From the repository root, set an absolute external `DATA_ROOT`, then keep the following environment variables in the same shell for build, validation and preview:
+Use Node.js 24 and npm. From the repository root, set an absolute external `DATA_ROOT`, then keep the following environment variables in the same shell for build, validation and preview.
 
 ```bash
 export DATA_ROOT=/absolute/path/to/data
@@ -29,7 +29,7 @@ npm run test:browser
 
 Choose a distinct `/tmp/financial-report-rag-site-review` directory for each concurrent task. Keep these paths stable between commands. The default `SITE_OUTPUT_DIR` is the stable `/tmp/financial-report-rag-site/dist`, so build followed by preview works without an override. Explicit per-task paths are still recommended to avoid concurrent tasks overwriting the same output. Output, Astro cache, browser artifacts and tool caches stay outside the repository. npm installs dependencies into the ignored `site/node_modules/` directory. Browser installation downloads Chromium and may need permission to install operating-system dependencies.
 
-Astro 7 stages prerendered files under `site/.astro` and renames them into the output directory. The build output must be on the same physical filesystem as the source: crossing a filesystem or sandbox mount boundary can fail with `EXDEV`. The `/tmp` paths above share the source filesystem on the current development machine; verify that assumption on another machine. In the local agent sandbox, the build requires an unsandboxed tool invocation because of the mount boundary; normal user shells are unaffected. No symlinks or filesystem workarounds are needed. After a successful build, optionally copy the completed output to an external retention directory, keeping `SITE_OUTPUT_DIR` unchanged for preview and validation:
+Astro 7 stages prerendered files under `site/.astro` and renames them into the output directory. Keep build output on the same filesystem as the source. Renaming across filesystems or sandbox mount boundaries can fail with `EXDEV`. The earlier local build encountered a sandbox mount boundary and succeeded outside that sandbox. Verify filesystem placement and tool permissions before using the `/tmp` example paths. After a successful build, optionally copy the completed output to an external retention directory, keeping `SITE_OUTPUT_DIR` unchanged for preview and validation.
 
 ```bash
 mkdir -p "$DATA_ROOT/financial-report-rag/site/retained-review"
@@ -38,28 +38,28 @@ cp -R "$SITE_OUTPUT_DIR" "$DATA_ROOT/financial-report-rag/site/retained-review/"
 
 Use a new retention directory for each review to avoid combining artifacts.
 
-`check` checks Astro/TypeScript; `test` runs the Node unit tests. `validate` checks the 12-page output, project-base links and selected publication boundaries. Playwright starts its own preview on port 18748 and tests desktop/mobile behavior. Keep that port free; stop a separately running preview before running browser tests. These checks do not constitute a comprehensive security or licensing audit.
+`check` checks Astro/TypeScript. `test` runs the Node unit tests. `validate` requires the exact 12-route allowlist and checks project-base links. It rejects symlinks and unknown asset extensions, allowing HTML, CSS, JS and SVG files only. It also checks for selected private paths and unpublished content. Playwright starts its own preview on port 18748 and tests desktop/mobile behavior. Keep that port free. Stop a separately running preview before running browser tests. These checks cover selected publication boundaries. A comprehensive security or licensing audit remains outside their scope.
 
 ## Preview the built artifact
 
-In the same shell, from `site/`:
+Run the preview from `site/` in the same shell.
 
 ```bash
 npm run preview -- --host 127.0.0.1 --port 18748
 ```
 
-Open <http://127.0.0.1:18748/financial-report-rag/>. This is a local preview address, not a deployed site. Use the same base and output settings used for the build. For source development, `npm run dev -- --host 127.0.0.1 --port 18749` uses a separate port; it does not replace validation of the built artifact.
+Open <http://127.0.0.1:18748/financial-report-rag/> for local preview. The published URLs are linked above. Use the same base and output settings used for the build. For source development, `npm run dev -- --host 127.0.0.1 --port 18749` uses a separate port. It does not replace validation of the built artifact.
 
 ## Published content boundary
 
-There are 12 allowlisted routes under `/financial-report-rag/`: an English home and docs index, their Chinese equivalents under `zh-CN/`, and four document pages in each language. The document IDs are `guide`, `a-share-models`, `validation-2026-12-02` and `validation-a-share-2026-12-02`. Their source files are the corresponding `docs/<id>.md` and `docs/<id>.zh-CN.md`; long evidence prose is imported from those originals. This setup guide is repository documentation and is not an additional site route.
+The site publishes exactly 12 allowlisted routes under `/financial-report-rag/`. Each language has a home page, a docs index and four document pages. Chinese routes use `zh-CN/`. The document IDs are `guide`, `a-share-models`, `validation-2026-12-02` and `validation-a-share-2026-12-02`. Their source files are the corresponding `docs/<id>.md` and `docs/<id>.zh-CN.md`. Long evidence prose is imported from those originals. This setup guide is repository documentation and is not an additional site route.
 
-The replay selects curated recorded outcomes in the browser. It does not submit live financial questions, run retrieval or call a model/backend API, and needs no API keys or runtime service. Supported answers and refusals retain their recorded scope. Agent-reviewed experiments are not human gold labels or production customer results.
+The replay selects curated recorded outcomes in the browser. It does not submit live financial questions, run retrieval or call a model/backend API, and needs no API keys or runtime service. Supported answers and refusals retain their recorded scope. Agents reviewed the experiment labels. Human gold labels and production customer validation remain unavailable.
 
-Internal `docs/superpowers/` plans, raw reports, databases, model files, full labels, traces and runtime data are outside the publication allowlist. Review the generated artifact as well as source before public release. A preliminary source audit found no obvious credentials; this is not a complete credential/history audit. The already-public repository currently has no `LICENSE`; licensing remains an owner decision. This is not a claim that the repository cannot remain public or that ordinary authorized source integration must stop. This guide does not select a license or grant reuse rights for third-party reports or assets.
+Internal `docs/superpowers/` plans, raw reports, databases, model files, full labels, traces and runtime data are outside the publication allowlist. Review the generated artifact as well as source before public release. A preliminary source audit found no obvious credentials. A complete credential and history audit remains outstanding. The public repository has no `LICENSE`. The owner still needs to decide its licensing terms. Third-party reports and assets retain their own usage conditions. Ordinary authorized source integration continues under the established workflow.
 
-## Public release is a separate decision
+## Publish a reviewed update
 
-CI validates the static site and retains review artifacts. Artifact access follows the existing public repository’s GitHub access rules; these are not private CI artifacts. CI does not automatically publish Pages. The `Publish reviewed Astro site (manual)` workflow requires manual dispatch on `main` with `publish_public_site` explicitly enabled, after the owner has reviewed the concrete artifact and confirmed public publication. Required GitHub Pages configuration, account eligibility and environment approvals must also be satisfied.
+CI validates the static site and retains review artifacts under the public repository's GitHub access rules. Treat those artifacts as publicly accessible. Publishing uses `.github/workflows/pages-manual.yml`, named `Publish reviewed Astro site (manual)`. After the owner reviews the concrete artifact and authorizes publication, dispatch the workflow on `main` with `publish_public_site` enabled. The workflow requires GitHub Pages configuration, account eligibility and any enforced environment approvals.
 
-Ordinary authorized source integration into the existing public repository proceeds under the established workflow; it does not authorize publishing Pages. No repository visibility change is planned. Any future visibility change would be a separate action from publishing a public Pages artifact and would require its own explicit confirmation. Do not enable hosting or run the publishing workflow as part of local setup. The configured site origin is a build setting, not evidence of a live deployment.
+Local setup ends after validation and preview. Publishing an update requires authorization for that release, beyond ordinary source integration. The existing release is already public. Future repository visibility changes require separate explicit confirmation.

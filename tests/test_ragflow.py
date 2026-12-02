@@ -36,3 +36,17 @@ def test_invalid_config(url):
 def test_timeout_bounded():
     with pytest.raises(RAGFlowError):
         RAGFlowRetriever("https://example.test", "key", "dataset", timeout=31)
+
+
+@pytest.mark.parametrize("size", [2_000_000, 2_000_001])
+def test_response_size_boundary(size):
+    body = json.dumps({"code": 0, "data": {"chunks": []}}).encode()
+    body += b" " * (size - len(body))
+    with patch("financial_report_rag.ragflow.build_opener") as opener:
+        opener.return_value.open.return_value = io.BytesIO(body)
+        retriever = RAGFlowRetriever("https://example.test", "secret", "dataset")
+        if size == 2_000_000:
+            assert retriever.retrieve("revenue") == []
+        else:
+            with pytest.raises(RAGFlowError, match="Retrieval unavailable or invalid server response"):
+                retriever.retrieve("revenue")
