@@ -19,3 +19,5 @@ Retained detailed results and screenshots belong under `DATA_ROOT/financial-repo
 ## Not validated
 
 Live SEC requests for Apple and Microsoft returned HTTP 403. XBRL parser and rank-fusion behavior were tested with synthetic inputs; no real multi-company import or embedding/model quality was established. There were no paid model calls, real RAGFlow calls, customer deployments or production configuration changes. Independent financial-answer gold, model selection and semantic-retrieval comparisons remain follow-up work, with runnable local-data entry points supplied.
+
+The first CI browser run exposed cold-start readiness: HTTP health was available before Streamlit finished importing the application, exceeding the default five-second first-heading assertion. The smoke now waits up to 30 seconds for the actual application heading; subsequent checks keep their normal bounds.

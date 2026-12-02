@@ -36,7 +36,9 @@ def main():
         context.tracing.start(screenshots=True, snapshots=True, sources=False)
         try:
             page.goto(args.url)
-            expect(page.get_by_role('heading', name='Financial report evidence demo')).to_be_visible()
+            # HTTP health precedes the first Streamlit script's cold imports.
+            expect(page.get_by_role('heading', name='Financial report evidence demo')).to_be_visible(
+                timeout=30000)
             checks.append('English default')
             page.get_by_role('button', name='Run synthetic workflow', exact=True).click()
             expect(page.get_by_test_id('stMetricValue')).to_be_visible(timeout=30000)
