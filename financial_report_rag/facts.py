@@ -123,8 +123,8 @@ def build_facts_graph(db, index):
         citations = [evidence]
         if state['operation'] == 'growth':
             previous, prior_evidence = lookup(db, state['metric'], state['year'] - 1, state['as_of'])
-            if previous == 0:
-                raise ValueError('Zero denominator')
+            if not value.is_finite() or not previous.is_finite() or previous <= 0:
+                raise ValueError('Nonfinite value or non-positive growth base')
             value = (value - previous) / previous * Decimal(100)
             citations.append(prior_evidence)
         return {'answer': {'value': str(value), 'unit': 'percent' if state['operation'] == 'growth' else 'USD million',

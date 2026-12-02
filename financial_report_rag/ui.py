@@ -1,72 +1,86 @@
-"""Chinese-only evidence demo. Run with streamlit run financial_report_rag/ui.py."""
+"""Localized offline evidence demo."""
 from datetime import date
 
+from financial_report_rag.i18n import CATALOGS, get_locale, translate
 from financial_report_rag.presentation import details, evidence_card, metric_card
 
 
 def main():
     import streamlit as st
 
-    st.set_page_config(page_title="财报证据演示", layout="wide")
-    st.title("财报证据演示")
-    st.warning("研究演示，非投资建议。合成数据与真实报告检索严格分开。")
-    synthetic, reports, remote = st.tabs(["合成收入 / 增长", "真实报告证据", "可选 RAGFlow"])
+    locale = get_locale(st.session_state)
+    def t(key):
+        return translate(key, locale)
+
+    st.set_page_config(page_title=t("app.title"), layout="wide")
+    if st.session_state.get("locale") not in {"en", "zh-CN"}:
+        st.session_state["locale"] = "en"
+    st.selectbox(t("language.label"), ["en", "zh-CN"], key="locale",
+                 index=["en", "zh-CN"].index(locale),
+                 format_func=lambda value: t(f"language.{value}"))
+    locale = get_locale(st.session_state)
+    st.title(t("app.title"))
+    st.warning(t("app.warning"))
+    synthetic, reports, question_tab, remote = st.tabs([t("tabs.synthetic"), t("tabs.reports"), t("tabs.question"), t("tabs.remote")])
     with synthetic:
-        st.warning("合成数据 · 非真实财务披露 · 非真实 SQL 财务事实")
-        st.caption("仅验证离线收入与增长计算工作流。")
+        st.warning(t("synthetic.warning"))
+        st.caption(t("synthetic.caption"))
         render_synthetic(st)
     with reports:
-        st.info("真实报告证据与受限财务表解析；比较年度按本报告发布日期可见。")
-        st.caption("首次加载将下载固定目录中的 Apple 2024 报告，保存于 DATA_ROOT。")
-        if st.button("下载并索引固定报告"):
+        st.info(t("reports.notice"))
+        st.caption(t("reports.caption"))
+        if st.button(t("reports.load")):
+            for key in ("report_index", "report_path", "report_metadata",
+                        "fact_result", "search_hits", "question_result"):
+                st.session_state.pop(key, None)
             try:
-                from financial_report_rag.reports import fetch_report, index_report
-                path, metadata = fetch_report("apple-2024")
-                st.session_state["report_index"] = index_report(path, metadata)
+                from financial_report_rag.library import load_or_acquire, load_or_index
+                path, metadata = load_or_acquire("apple-2024")
+                index = load_or_index(path, metadata)
+                st.session_state["report_index"] = index
                 st.session_state["report_path"] = path
                 st.session_state["report_metadata"] = metadata
-                st.session_state.pop("fact_result", None)
-                st.session_state.pop("search_hits", None)
-                st.success("报告索引已就绪")
+                st.success(t("reports.ready"))
             except Exception:  # noqa: BLE001 -- UI boundary masks backend secrets.
-                st.error("报告加载失败；请检查服务端配置与网络。详细错误不在界面展示。")
-        query = st.text_input("报告检索问题")
-        as_of = st.date_input("证据截止日期", value=date.today())
+                st.error(t("reports.error"))
+        query = st.text_input(t("reports.query"))
+        as_of = st.date_input(t("reports.cutoff"), value=date.today())
         search_key = (query, as_of.isoformat())
         if st.session_state.get("search_key") != search_key:
             st.session_state.pop("search_hits", None)
-        if st.button("检索真实报告"):
+        if st.button(t("reports.search")):
             st.session_state.pop("search_hits", None)
             if "report_index" not in st.session_state:
-                st.warning("请先下载并索引报告。")
+                st.warning(t("status.needs_report"))
             elif not query.strip():
-                st.warning("请输入检索问题。")
+                st.warning(t("reports.empty_query"))
             else:
                 try:
                     from financial_report_rag.reports import search_reports
                     hits = search_reports(st.session_state["report_index"], query,
                                           as_of=as_of.isoformat())
                     if not hits:
-                        st.info("无符合截止日期的证据；不生成答案。")
+                        st.info(t("reports.no_hits"))
                     st.session_state["search_key"] = search_key
                     st.session_state["search_hits"] = hits
                 except Exception:  # noqa: BLE001 -- UI boundary masks backend secrets.
-                    st.error("检索失败；未生成答案。")
+                    st.error(t("reports.search_error"))
         for hit in st.session_state.get("search_hits", []):
             evidence_card(st, hit)
             details(st, hit)
-        metric = st.selectbox("真实财务指标", ["revenue", "net_income"],
-                              format_func=lambda x: {"revenue": "营业收入", "net_income": "净利润"}[x])
-        operation = st.selectbox("财务分析方式", ["value", "growth"],
-                                 format_func=lambda x: {"value": "查询数值", "growth": "同比增长"}[x])
+        metric = st.selectbox(t("facts.metric"), ["revenue", "net_income"],
+                              format_func=lambda x: {"revenue": t("metric.revenue"), "net_income": t("metric.net_income")}[x])
+        operation = st.selectbox(t("facts.operation"), ["value", "growth"],
+                                 format_func=lambda x: {"value": t("operation.value"), "growth": t("operation.growth")}[x])
         fact_key = (metric, operation, as_of.isoformat())
         if st.session_state.get("fact_key") != fact_key:
             st.session_state.pop("fact_result", None)
-        if st.button("查询 / 计算真实财务指标"):
+        if st.button(t("facts.run")):
             st.session_state.pop("fact_result", None)
             try:
-                from financial_report_rag.facts import build_facts_graph, ingest_facts
-                db = ingest_facts(st.session_state["report_path"], st.session_state["report_metadata"])
+                from financial_report_rag.facts import build_facts_graph
+                from financial_report_rag.library import load_or_ingest_facts
+                db = load_or_ingest_facts(st.session_state["report_path"], st.session_state["report_metadata"])
                 result = build_facts_graph(db, st.session_state["report_index"]).invoke({
                     "metric": metric, "year": 2024, "as_of": as_of.isoformat(),
                     "operation": operation,
@@ -81,17 +95,19 @@ def main():
                 st.session_state["fact_key"] = fact_key
                 st.session_state["fact_result"] = result
             except Exception:  # noqa: BLE001 -- fail closed at UI boundary.
-                st.error("请先索引报告；解析或证据验证失败时不生成答案。")
+                st.error(t("facts.error"))
         if "fact_result" in st.session_state:
             metric_card(st, st.session_state["fact_result"]["answer"])
             details(st, st.session_state["fact_result"])
+    with question_tab:
+        render_question(st)
     with remote:
-        st.warning("可选 REST 适配器：仅模拟测试，尚未验证真实 RAGFlow 服务。")
-        st.caption("地址、密钥和数据集仅由服务端环境变量配置；界面不接受 URL 或密钥。")
-        question = st.text_input("RAGFlow 检索问题")
+        st.warning(t("remote.warning"))
+        st.caption(t("remote.caption"))
+        question = st.text_input(t("remote.question"))
         if st.session_state.get("remote_question") != question:
             st.session_state.pop("remote_hits", None)
-        if st.button("请求 RAGFlow 证据"):
+        if st.button(t("remote.run")):
             st.session_state.pop("remote_hits", None)
             from dataclasses import asdict
 
@@ -99,27 +115,31 @@ def main():
             try:
                 hits = RAGFlowRetriever.from_env().retrieve(question)
                 if not hits:
-                    st.info("无证据；不生成答案。")
+                    st.info(t("remote.no_hits"))
                 st.session_state["remote_question"] = question
                 st.session_state["remote_hits"] = [asdict(hit) for hit in hits]
             except Exception:  # noqa: BLE001 -- never expose transport secrets.
-                st.error("检索不可用：请检查服务端配置或网络。密钥及原始错误已隐藏。")
+                st.error(t("remote.error"))
 
         for hit in st.session_state.get("remote_hits", []):
-            evidence_card(st, hit, "模拟适配器证据 · 未验证真实服务")
+            evidence_card(st, hit, t("remote.evidence"))
             details(st, hit)
 
 
 def render_synthetic(st):
+    locale = get_locale(st.session_state)
+    def t(key):
+        return translate(key, locale)
+
     from financial_report_rag import bootstrap, build_graph, data_dir
 
-    operation = st.selectbox("合成指标", ["revenue", "growth"],
-                             format_func=lambda value: {"revenue": "收入", "growth": "收入增长率"}[value])
-    cutoff = st.date_input("合成证据截止日期", value=date(2025, 3, 1))
+    operation = st.selectbox(t("synthetic.metric"), ["revenue", "growth"],
+                             format_func=lambda value: {"revenue": t("synthetic.revenue"), "growth": t("synthetic.growth")}[value])
+    cutoff = st.date_input(t("synthetic.cutoff"), value=date(2025, 3, 1))
     key = (operation, cutoff.isoformat())
     if st.session_state.get("synthetic_key") != key:
         st.session_state.pop("synthetic_result", None)
-    if st.button("运行合成工作流"):
+    if st.button(t("synthetic.run")):
         st.session_state.pop("synthetic_result", None)
         try:
             result = build_graph(bootstrap(data_dir())).invoke({
@@ -129,12 +149,12 @@ def render_synthetic(st):
             st.session_state["synthetic_key"] = key
             st.session_state["synthetic_result"] = result
         except Exception:  # noqa: BLE001 -- UI boundary masks backend secrets.
-            st.error("合成工作流不可用；未生成答案。")
+            st.error(t("synthetic.error"))
 
     if "synthetic_result" in st.session_state:
         result = st.session_state["synthetic_result"]
         if result.get("error"):
-            st.warning("证据不足或校验失败；未生成结果。")
+            st.warning(t("synthetic.insufficient"))
         else:
             facts = result["facts"]
             current = facts[-1]
@@ -149,6 +169,45 @@ def render_synthetic(st):
                              "metric": "revenue", "year": 2024,
                              "citations": citations}, synthetic=True)
         details(st, result)
+
+
+def render_question(st):
+    """Execute the bounded offline planner against the current session report."""
+    locale = get_locale(st.session_state)
+    def t(key):
+        return translate(key, locale)
+
+    st.info(t("question.notice"))
+    question = st.text_input(t("question.input"), key="question_input")
+    cutoff = st.date_input(t("question.cutoff"), value=date.today(), key="question_cutoff")
+    query_key = (question, cutoff.isoformat())
+    if st.session_state.get("question_key") != query_key:
+        st.session_state.pop("question_result", None)
+    if st.button(t("question.submit"), key="question_submit"):
+        st.session_state.pop("question_result", None)
+        try:
+            from financial_report_rag.assistant import answer_question
+
+            result = answer_question(
+                question, as_of=cutoff.isoformat(),
+                report_path=st.session_state.get("report_path"),
+                report_metadata=st.session_state.get("report_metadata"),
+                report_index=st.session_state.get("report_index"),
+            )
+        except Exception:  # noqa: BLE001 -- mask backend failures at the public boundary.
+            st.error(t("question.error"))
+        else:
+            st.session_state["question_key"] = query_key
+            st.session_state["question_result"] = result
+    result = st.session_state.get("question_result")
+    if result:
+        if result.get("status") == "answered":
+            metric_card(st, result["answer"])
+        else:
+            status = result.get("status")
+            key = f"status.{status}" if status in {"clarify", "unsupported", "refused", "needs_report"} else "status.unknown"
+            code_key = f"query.code.{result.get('code')}"
+            st.warning(t(code_key if code_key in CATALOGS["en"] else key))
 
 
 if __name__ == "__main__":

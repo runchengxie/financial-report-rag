@@ -20,3 +20,34 @@ jobs:
       - run: uv run pytest
       - run: uv run ruff check .
       - run: uv run financial-report-rag demo
+      - run: uv run python -m financial_report_rag.query_evaluate --partition all
+  browser:
+    runs-on: ubuntu-latest
+    env:
+      DATA_ROOT: /tmp/financial-browser-data
+      UV_PROJECT_ENVIRONMENT: /tmp/financial-browser-venv
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: '3.12'
+      - run: uv sync --locked --group browser
+      - run: uv run --group browser playwright install --with-deps --only-shell chromium
+      - name: Start isolated local UI and run headless smoke
+        shell: bash
+        run: |
+          uv run streamlit run financial_report_rag/ui.py --server.headless true --server.address 127.0.0.1 --server.port 18743 > /tmp/financial-browser-server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:18743/_stcore/health; then break; fi
+            sleep 1
+          done
+          uv run --group browser python scripts/browser_smoke.py --url http://127.0.0.1:18743 --artifacts /tmp/financial-browser-artifacts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-smoke
+          path: |
+            /tmp/financial-browser-artifacts
+            /tmp/financial-browser-server.log

@@ -1,0 +1,110 @@
+# 开发、实验与演示
+
+[English](guide.md) · [项目概览](../README.zh-CN.md)
+
+## 已支持的流程
+
+自然语言数值查询目前只执行已支持的 Apple FY2024 营收、净利润与同比计算。中英文问题由受限的离线规则解析，需明确财年，例如 `Apple FY2024 revenue growth` 或 `苹果2024财年营收同比增长率`。缺少信息时要求澄清；其他公司、不支持的指标和含糊自然年不会被静默替换。证据截止日期由调用方指定。能识别“微软”不代表已经加载微软报告。
+
+流程为：问题 → 受约束意图 → 数据覆盖校验 → 检索 → 只读查数 → Decimal 计算 → 引用答案或拒答。`query.validate_plan` 为未来模型输出提供四个白名单字段的校验入口；目前没有模型调用。它只验证结构与范围，不能证明模型正确理解了问题。没有模型生成 SQL、代码或解释性长文。
+
+## 安装与常规验证
+
+需要 Python 3.12 和 uv。运行前明确设置仓库外的 DATA_ROOT；并行测试使用独立环境与任务数据目录。
+
+```bash
+export UV_PROJECT_ENVIRONMENT="$DATA_ROOT/financial-report-rag/envs/development"
+uv sync --locked
+uv run pytest
+uv run ruff check .
+uv run financial-report-rag demo
+uv run python -m financial_report_rag.query_evaluate
+uv run streamlit run financial_report_rag/ui.py
+```
+
+界面默认英文，可切换中文；选择保留于当前会话，不承诺跨浏览器持久化。文本使用稳定语义键与英文回退。
+
+## 报告与数据库复用
+
+报告按钮检查清单、目录来源和文件哈希后复用已有下载。JSON 文本块索引的标识包含源文件校验值、完整元数据、解析器版本和切块参数。财务数据库回执也绑定来源与解析器版本；缓存事实仍需对照 PDF 重新校验。因此减少的是重复下载、建索引和建库，不是省略证据校验。
+
+显式调用 `library.load_or_acquire(refresh=True)` 会新增下载，不删除历史材料。已知报告的源文件损坏时拒绝继续；派生产物损坏可重建。没有清理任务或共享 current/latest 指针。当前本地锁使用 Unix/Linux 的 `fcntl`。目录来源和本地哈希不等于发行人认证；存储仍需由所有者控制。JSON 避免 pickle 执行风险，但无法防止内容与校验值被同时恶意改写。
+
+PDF、清单、索引、数据库和运行产物保存在配置的数据根目录。现有 PDF 来自 AnnualReports 镜像，另记 SEC 引用；不能称其为发行人托管。引用使用从 1 开始的 PDF 页序号，并非印刷页码。披露日期仍为人工维护元数据，未经实时核验。
+
+## 评测与实验证据
+
+必须分开报告四类证据：
+
+1. 离线合成单元与界面测试验证工程行为。
+2. `query_evaluate` 测量开发者编写的意图用例；开发/保留分组仍属暂定，不是独立人工标注的财务基准，也不证明通用自然语言理解。
+3. 现有真实 PDF 烟测只核对固定哈希样本中的两项检索金额，以及公司和披露时间过滤；不是广泛的财务质量评测。
+4. SEC 解析与外部向量实验已有离线测试；真实提供方效果需另行运行记录。
+
+对已有下载运行原有真实报告烟测：
+
+```bash
+uv run python -m financial_report_rag.evaluate /absolute/path/to/acquisition/manifest.json
+```
+
+后续质量题集需独立核对相关原文、精确金额、财务期间、单位、披露版本与预期拒答。同一问题族或报告的改写题不能泄漏到开发集与保留集两侧。分别报告检索 recall@k/MRR、数值准确性、引用支持和拒答精确率/召回率及样本数。首轮可覆盖少量公司与报告年度的约 60 道独立核对端到端问题；意图用例不能替代这套数据。
+
+### SEC companyfacts 探索
+
+`xbrl.parse_companyfacts` 接受调用方提供的 JSON、CIK、指标、明确起止期间和截止日期，选择无歧义的合格 10-K 美元事实，保留标签、申报编号、期间和申报日期。最新版本冲突或多个营收标签竞争时拒绝选择。当前不支持公司自定义标签与 10-K/A，不代表通用 IFRS 支持，也不会自动与 PDF 对账。companyfacts 金额单位为美元基础单位，当前 PDF 则是百万美元。
+
+```bash
+uv run python scripts/experiment.py xbrl /absolute/path/companyfacts.json \
+  --cik 0000320193 --metric revenue --start 2023-10-01 --end 2024-09-28 \
+  --as-of 2024-11-01
+```
+
+探索期间 Apple、Microsoft 的在线 SEC 请求均返回 HTTP 403，尚未验证真实多公司导入。遵守来源访问政策；403 不能作为切换凭据或声称已有数据覆盖的理由。
+
+### 检索对比探索
+
+`retrieval_experiment.compare_retrieval` 比较限定范围的 BM25、调用方提供的向量或分数，以及倒数排名融合。公司、财年与披露时间过滤在候选选择之前执行。`evaluate_queries` 对调用方标注的相关节点计算宏平均 recall@k 和截断 MRR。外部输入和标签明确标记为未经独立验证；不会伪造或自动下载嵌入模型。
+
+```bash
+uv run python scripts/experiment.py retrieval \
+  /absolute/path/acquisition/manifest.json /absolute/path/labels.json
+```
+
+标签 JSON 的每个元素包含 `query`、`company`、`as_of`、`fiscal_period`、`relevant_ids`；可选 `external_scores` 或 `external_vectors` 加 `query_vector`，键采用 `library.load_or_index(...).nodes` 的稳定节点标识。对比需固定来源、切块、模型和题集。仅词法检索的运行不能验证语义检索。先比较双语术语映射加 BM25、多语言向量（BGE-M3 是候选之一）与融合，再决定是否加入重排序。记录模型版本、硬件、建索引时间、p50/p95 延迟、内存、token 用量及 API 支出；目前没有成本或延迟承诺。
+
+## 无头浏览器验证
+
+安装可选依赖组与匹配的 Chromium，不借用其他仓库的 Playwright，也不假设已有浏览器缓存版本匹配。
+
+```bash
+uv sync --locked --group browser
+uv run --group browser playwright install --with-deps chromium
+# 终端一：使用任务专属 DATA_ROOT 与空闲端口。
+uv run streamlit run financial_report_rag/ui.py --server.headless true \
+  --server.address 127.0.0.1 --server.port 18743
+# 终端二：产物必须在源代码仓库外。
+uv run --group browser python scripts/browser_smoke.py \
+  --url http://127.0.0.1:18743 \
+  --artifacts "$DATA_ROOT/financial-report-rag/experiments/browser-smoke"
+```
+
+脚本检查默认英文、合成计算、旧结果清除和缺少报告时的提示，保存截图与 trace。AppTest 覆盖语言切换及其他状态/错误行为。离线浏览器烟测不下载真实 PDF、不调用付费模型。可选 GitHub Actions 任务安装匹配的无头浏览器，使用独立临时数据运行脚本。
+
+## 五分钟方案演示
+
+1. 说明业务问题：检索和核对财务证据，避免混淆公司、期间与披露日期。
+2. 加载已有报告，用中文询问一个已支持问题并展示数值。
+3. 展开引用与计算过程，解释 PDF 页序号与印刷页码的区别。
+4. 把截止日期改到披露前展示拒答；用含糊或超范围问题展示澄清/拒答。
+5. 分开说明评测证据、当前覆盖、部署选项与实测资源成本。
+
+当前是单用户本地 Demo，没有租户权限、客户验收或生产运维验证。客户试点前需约定数据访问/留存、认证、部署网络、审计可见性、并发与验收指标，再按试点实际需要增加控制。该 Demo 不能证明过去的客户或央国企交付经验。
+
+## 参考资料
+
+- [SEC 接口](https://www.sec.gov/search-filings/edgar-application-programming-interfaces)
+- [LangGraph 工作流与 Agent](https://docs.langchain.com/oss/python/langgraph/workflows-agents)
+- [LlamaIndex 排名融合](https://developers.llamaindex.ai/python/framework/integrations/retrievers/reciprocal_rerank_fusion/)
+- [BGE-M3 模型说明](https://huggingface.co/BAAI/bge-m3)
+- [Streamlit 缓存](https://docs.streamlit.io/develop/concepts/architecture/caching)
+- [Playwright CI](https://playwright.dev/python/docs/ci)
