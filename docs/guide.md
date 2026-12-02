@@ -100,6 +100,8 @@ The browser script checks English default, synthetic calculation, stale-result i
 
 The single-user local demo has no tenant authorization, customer acceptance or production operations validation. Before a customer pilot, agree data access/retention, authentication, deployment network, audit visibility, concurrency and acceptance metrics. Add only the controls that the agreed pilot actually needs. The demo does not substantiate past customer or state-owned-enterprise delivery experience.
 
+[Validation record](validation-2026-12-02.md)
+
 ## References
 
 - [SEC APIs](https://www.sec.gov/search-filings/edgar-application-programming-interfaces)

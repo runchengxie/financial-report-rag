@@ -100,6 +100,8 @@ uv run --group browser python scripts/browser_smoke.py \
 
 当前是单用户本地 Demo，没有租户权限、客户验收或生产运维验证。客户试点前需约定数据访问/留存、认证、部署网络、审计可见性、并发与验收指标，再按试点实际需要增加控制。该 Demo 不能证明过去的客户或央国企交付经验。
 
+[验证记录](validation-2026-12-02.zh-CN.md)
+
 ## 参考资料
 
 - [SEC 接口](https://www.sec.gov/search-filings/edgar-application-programming-interfaces)
