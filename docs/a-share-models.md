@@ -38,7 +38,7 @@ The default is rules. Local model (experimental) uses a server-configured loopba
   -c 2048 -t 2 --parallel 1 --alias qwen2.5-0.5b-local
 export LOCAL_MODEL_BASE_URL=http://127.0.0.1:18745
 export LOCAL_MODEL_NAME=qwen2.5-0.5b-local
-uv run streamlit run financial_report_rag/ui.py
+uv run streamlit run src/financial_report_rag/ui.py
 ```
 
 The experiment used official Qwen2.5-0.5B-Instruct Q4_K_M, model revision `9217f5db79a29953eb74d5343926648285ec7e67`, GGUF SHA256 `74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db`, llama.cpp build `b12921` / commit `08dc1cea9`. Execution used the local CPU runtime throughout. The recorded failures below limit the model's current usefulness.

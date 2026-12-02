@@ -283,8 +283,10 @@ def acquire_report(record, *, root: Path) -> tuple[Path, dict]:
     if metadata["source_identity"] != expected:
         raise ValueError("Source identity disagrees with issuer/announcement")
     root = Path(root).resolve()
-    repository = Path(__file__).resolve().parents[1]
-    if root == repository or repository in root.parents:
+    if any(
+        (parent / ".git").is_file() or (parent / ".git" / "HEAD").is_file()
+        for parent in (root, *root.parents)
+    ):
         raise ValueError("Acquisitions must be stored outside the source repository")
     content = _read(_url(metadata["source_url"]), limit=MAX_PDF_BYTES)
     if not content.startswith(b"%PDF-"):

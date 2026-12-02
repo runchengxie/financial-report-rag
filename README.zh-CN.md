@@ -19,7 +19,7 @@ export DATA_ROOT=/absolute/path/to/data
 export UV_PROJECT_ENVIRONMENT="$DATA_ROOT/financial-report-rag/envs/development"
 uv sync --locked
 uv run financial-report-rag demo
-uv run streamlit run financial_report_rag/ui.py
+uv run streamlit run src/financial_report_rag/ui.py
 ```
 
 虚构案例由 FY2023 的 1 亿美元增长至 FY2024 的 1.25 亿美元，同比增长 25.00%。首次获取真实报告需要联网。后续加载会校验并复用已有报告、索引和财务数据库。

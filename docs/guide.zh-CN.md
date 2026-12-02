@@ -2,6 +2,8 @@
 
 [English](guide.md) · [项目概览](../README.zh-CN.md)
 
+Python 包位于 `src/financial_report_rag/`，测试位于 `tests/`，运行辅助脚本位于 `scripts/`，Astro 网站位于 `site/`。导入包或启动界面前运行 `uv sync --locked`。开发环境通过可编辑安装加载 `src/` 中的源码，安装包继续使用 `financial_report_rag` 导入名和 `financial-report-rag` 命令。wheel 包含中英文语言资源。CI 安装构建后的 wheel，在仓库外检查导入与 CLI。
+
 ## 已支持的流程
 
 原有数值流程执行 Apple FY2024 营收、净利润与同比。[A 股扩展](a-share-models.zh-CN.md)另加入六份固定年报及不同的人民币利润口径。中英文问题由受限的离线规则解析，需明确财年，例如 `Apple FY2024 revenue growth` 或 `苹果2024财年营收同比增长率`。缺少信息时要求澄清。其他公司、超出范围的指标和含糊自然年会触发澄清或拒答。证据截止日期由调用方指定。微软问题需要另行加载对应报告，当前应用语料覆盖上文列出的来源。
@@ -19,7 +21,7 @@ uv run pytest
 uv run ruff check .
 uv run financial-report-rag demo
 uv run python -m financial_report_rag.query_evaluate
-uv run streamlit run financial_report_rag/ui.py
+uv run streamlit run src/financial_report_rag/ui.py
 ```
 
 界面默认英文，可切换中文。语言选择的保存范围为当前会话。文本使用稳定语义键与英文回退。
@@ -80,7 +82,7 @@ uv run python scripts/experiment.py retrieval \
 uv sync --locked --group browser
 uv run --group browser playwright install --with-deps chromium
 # 终端一：使用任务专属 DATA_ROOT 与空闲端口。
-uv run streamlit run financial_report_rag/ui.py --server.headless true \
+uv run streamlit run src/financial_report_rag/ui.py --server.headless true \
   --server.address 127.0.0.1 --server.port 18743
 # 终端二：产物必须在源代码仓库外。
 uv run --group browser python scripts/browser_smoke.py \

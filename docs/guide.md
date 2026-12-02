@@ -2,6 +2,8 @@
 
 [简体中文](guide.zh-CN.md) · [Project overview](../README.md)
 
+The Python package lives in `src/financial_report_rag/`. Tests remain in `tests/`, operational helpers in `scripts/`, and the Astro website in `site/`. Run `uv sync --locked` before importing the package or starting the UI. Editable installation resolves imports from `src/`, while the distribution keeps the import name `financial_report_rag` and CLI `financial-report-rag`. The wheel includes both locale catalogs. CI installs the built wheel and checks imports and the CLI from outside the checkout.
+
 ## Supported workflow
 
 The original numerical workflow executes Apple FY2024 revenue/net-income questions. [The A-share extension](a-share-models.md) adds six pinned annual reports and separate CNY profit definitions. Chinese/English question parsing is deterministic and bounded. Use an explicit fiscal year, such as `Apple FY2024 revenue growth` or `苹果2024财年营收同比增长率`. The application asks for clarification when slots are missing. Additional companies, unsupported metrics and ambiguous calendar years trigger clarification or refusal. The caller controls the evidence cutoff. Microsoft questions require a separately loaded Microsoft corpus. The current application corpus covers the sources listed above.
@@ -19,7 +21,7 @@ uv run pytest
 uv run ruff check .
 uv run financial-report-rag demo
 uv run python -m financial_report_rag.query_evaluate
-uv run streamlit run financial_report_rag/ui.py
+uv run streamlit run src/financial_report_rag/ui.py
 ```
 
 English is the UI default. The language selector retains a Chinese selection for the current session. Selection persistence is scoped to that session. Locale catalogs use stable semantic keys and English fallback.
@@ -80,7 +82,7 @@ Install the optional group and matching Chromium. Use this repository’s locked
 uv sync --locked --group browser
 uv run --group browser playwright install --with-deps chromium
 # Terminal 1: use a task-specific DATA_ROOT and an available port.
-uv run streamlit run financial_report_rag/ui.py --server.headless true \
+uv run streamlit run src/financial_report_rag/ui.py --server.headless true \
   --server.address 127.0.0.1 --server.port 18743
 # Terminal 2: output must be outside the source checkout.
 uv run --group browser python scripts/browser_smoke.py \

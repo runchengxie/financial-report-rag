@@ -40,7 +40,7 @@ export CNINFO_CORPUS_ROOT=/absolute/path/to/acquired/corpus
 uv sync --locked
 uv run financial-report-rag demo
 uv run python -m financial_report_rag.query_evaluate --partition all
-uv run streamlit run financial_report_rag/ui.py --server.address 127.0.0.1 --server.port 18761
+uv run streamlit run src/financial_report_rag/ui.py --server.address 127.0.0.1 --server.port 18761
 ```
 
 | 时间 | 操作 | 展示证据 |

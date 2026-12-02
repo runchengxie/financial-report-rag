@@ -139,10 +139,15 @@ def run(input_path: Path, output_dir: Path, corpus_root: Path) -> dict[str, Any]
     files = sorted(Path(__file__).parent.glob('*.py'))
     code = {p.name: _sha(p.read_bytes()) for p in files}
     revision = _sha(json.dumps(code, sort_keys=True).encode())
+    project_root = next(
+        (parent for parent in Path(__file__).resolve().parents
+         if (parent / 'pyproject.toml').is_file() and (parent / 'uv.lock').is_file()),
+        None,
+    )
     project_files = {
         name: _sha(path.read_bytes())
         for name in ('pyproject.toml', 'uv.lock')
-        if (path := Path(__file__).parent.parent / name).is_file()
+        if project_root is not None and (path := project_root / name).is_file()
     }
     runtime = {'python': platform.python_version(), 'dependencies': {
         name: version(name) for name in ('pypdf', 'llama-index-core', 'langgraph')

@@ -10,7 +10,7 @@ The development group pins `ty==1.0.0`. Run the complete package check with the 
 
 ```bash
 uv sync --locked --group models
-uv run --locked --group models ty check financial_report_rag
+uv run --locked --group models ty check src/financial_report_rag
 uv run --locked ruff check .
 uv run --locked pytest
 ```
@@ -40,7 +40,7 @@ export DATA_ROOT=/absolute/path/to/task-data
 export CNINFO_CORPUS_ROOT=/absolute/path/to/acquired/corpus
 uv sync --locked --group browser
 uv run --group browser playwright install --with-deps --only-shell chromium ffmpeg
-uv run streamlit run financial_report_rag/ui.py --server.headless true \
+uv run streamlit run src/financial_report_rag/ui.py --server.headless true \
   --server.address 127.0.0.1 --server.port 18754 --browser.gatherUsageStats false
 ```
 

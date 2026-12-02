@@ -24,6 +24,14 @@ jobs:
       - run: uv run ruff check .
       - run: uv run financial-report-rag demo
       - run: uv run python -m financial_report_rag.query_evaluate --partition all
+      - name: Check installed wheel outside the checkout
+        shell: bash
+        run: |
+          uv build --wheel --out-dir /tmp/financial-wheel
+          uv pip install --python "$UV_PROJECT_ENVIRONMENT/bin/python" --reinstall --no-deps /tmp/financial-wheel/*.whl
+          cd /tmp
+          "$UV_PROJECT_ENVIRONMENT/bin/python" -I "$GITHUB_WORKSPACE/scripts/check_installed.py"
+          "$UV_PROJECT_ENVIRONMENT/bin/financial-report-rag" demo
   types:
     runs-on: ubuntu-latest
     env:
@@ -34,7 +42,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: uv sync --locked --group models
-      - run: uv run --locked --group models ty check financial_report_rag
+      - run: uv run --locked --group models ty check src/financial_report_rag
   browser:
     runs-on: ubuntu-latest
     env:
@@ -50,7 +58,7 @@ jobs:
       - name: Start isolated local UI and run headless smoke
         shell: bash
         run: |
-          uv run streamlit run financial_report_rag/ui.py --server.headless true --server.address 127.0.0.1 --server.port 18743 > /tmp/financial-browser-server.log 2>&1 &
+          uv run streamlit run src/financial_report_rag/ui.py --server.headless true --server.address 127.0.0.1 --server.port 18743 > /tmp/financial-browser-server.log 2>&1 &
           server_pid=$!
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
           for attempt in $(seq 1 30); do

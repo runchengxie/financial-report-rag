@@ -237,3 +237,18 @@ def test_ambiguous_security_fails(monkeypatch):
     network(monkeypatch, iter([payload]))
     with pytest.raises(cninfo.DiscoveryError):
         cninfo.discover_reports("600001", 2023, as_of="2024-12-31")
+
+
+@pytest.mark.parametrize('git_marker', ['directory', 'worktree-file'])
+def test_acquisition_rejects_repository_tree_before_network(tmp_path, monkeypatch, git_marker):
+    repository = tmp_path / 'repository'
+    repository.mkdir()
+    marker = repository / '.git'
+    if git_marker == 'directory':
+        marker.mkdir()
+        (marker / 'HEAD').write_text('ref: refs/heads/main')
+    else:
+        marker.write_text('gitdir: /synthetic/worktree')
+    monkeypatch.setattr(cninfo, '_read', lambda *a, **k: pytest.fail('network before path guard'))
+    with pytest.raises(ValueError, match='outside the source repository'):
+        cninfo.acquire_report(record(), root=repository / 'data' / 'reports')

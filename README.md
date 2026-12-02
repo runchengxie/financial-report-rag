@@ -19,7 +19,7 @@ export DATA_ROOT=/absolute/path/to/data
 export UV_PROJECT_ENVIRONMENT="$DATA_ROOT/financial-report-rag/envs/development"
 uv sync --locked
 uv run financial-report-rag demo
-uv run streamlit run financial_report_rag/ui.py
+uv run streamlit run src/financial_report_rag/ui.py
 ```
 
 The fictional example grows from USD 100 million in FY2023 to USD 125 million in FY2024, a 25.00% increase. Real-report acquisition needs network access on the first load. Later loads verify and reuse the stored report, index and financial database.

@@ -4,9 +4,10 @@ from unittest.mock import MagicMock
 
 from streamlit.testing.v1 import AppTest
 
+from financial_report_rag import ui
 from financial_report_rag.ui import render_synthetic
 
-UI = Path(__file__).parents[1] / "financial_report_rag" / "ui.py"
+UI = Path(ui.__file__)
 
 
 def test_synthetic_workflow_uses_explicit_fixture(tmp_path, monkeypatch):
