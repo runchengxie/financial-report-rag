@@ -8,7 +8,7 @@ import math
 from collections.abc import Callable
 from contextlib import aclosing
 from importlib import import_module
-from typing import Any, cast
+from typing import Any
 
 from financial_report_rag.agent_workflow import parse_claim
 
@@ -167,10 +167,9 @@ class AutoGenReviewer:
                     raise ValueError("Evidence tool failed")
                 if isinstance(message, ToolCallExecutionEvent):
                     pending = pending_model()
-                if getattr(message, "source", None) == role and isinstance(
-                    getattr(message, "content", None), str
-                ):
-                    final = cast(Any, message).content
+                final_content = getattr(message, "content", None)
+                if getattr(message, "source", None) == role and isinstance(final_content, str):
+                    final = final_content
         if executed != 1 or requested != 1 or evidence is None:
             raise ValueError("Evidence tool was not executed exactly once")
         try:
