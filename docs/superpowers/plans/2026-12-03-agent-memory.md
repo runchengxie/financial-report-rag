@@ -33,7 +33,7 @@ Owning repo: Quant Task Orchestrator. Files/interfaces chosen after inspecting e
 - [x] Run full repository gates and report provenance.
 
 ### Task 4 Integration and evidence
-- [ ] Run required Financial Report RAG gates on combined tasks 1 and 2; independent review and corrections.
+- [x] Run required Financial Report RAG gates on combined tasks 1 and 2; independent review and corrections.
 - [ ] Review Orchestrator gates, open PRs to user repositories, validate current target and merge without bypassing rules.
 - [ ] Update resume candidate, evidence register, JD gap and bilingual entries using fixed merged revisions and actual results.
 - [ ] Verify clean merged primary checkouts; remove only this task's branches/worktrees.

@@ -35,3 +35,5 @@ uv run streamlit run src/financial_report_rag/ui.py
 十分钟演示、客户发现工作表与计划实验见 [PoC 简报与验收](docs/poc.zh-CN.md)。
 
 本地库与评测命令新增可选的[会话记忆](docs/memory.zh-CN.md)、[LangChain/LangGraph 双 Agent 核验](docs/agent-collaboration.zh-CN.md)和 [AutoGen 对照](docs/autogen.zh-CN.md)。默认仍采用确定性引擎，工程测试与真实模型测量分别报告；这些增强不改变静态展示站。
+
+[实测结果与限制](docs/agent-experiments-2026-12-03.zh-CN.md)。
