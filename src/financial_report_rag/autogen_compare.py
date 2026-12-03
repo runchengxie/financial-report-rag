@@ -99,6 +99,10 @@ class AutoGenReviewer:
                 return getattr(reviewer.model_client, name)
 
             async def create(self, *args, **kwargs):
+                if executed == 0:
+                    # Match the primary path: require evidence before constraining final JSON.
+                    kwargs["tool_choice"] = "required"
+                    kwargs["json_output"] = False
                 response = await reviewer.model_client.create(*args, **kwargs)
                 usage = response.usage
                 pending.update(

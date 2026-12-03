@@ -294,3 +294,17 @@ def test_structured_schema_is_requested_and_audit_serializable():
     assert set(schema["required"]) == set(CLAIM)
     assert json.loads(captured[-1]["content"]) == CLAIM
     json.dumps(captured)
+
+
+def test_structured_schema_is_reserved_for_final_after_required_tool():
+    seen=[]
+    class InspectReplay(ReplayChatCompletionClient):
+        async def create(self,*args,**kwargs):
+            seen.append(kwargs)
+            return await super().create(*args,**kwargs)
+    model=InspectReplay([calls(FunctionCall(id='one',name='read_financial_evidence',arguments='{}')),
+                         json.dumps(CLAIM)],model_info=client([]).model_info)
+    AutoGenReviewer(model).review('q',lambda:{'claim':CLAIM,'answer':{}})
+    assert seen[0]['tool_choice']=='required'
+    assert seen[0]['json_output'] is False
+    assert seen[1]['json_output'] is not False
