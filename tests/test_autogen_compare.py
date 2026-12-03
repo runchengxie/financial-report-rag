@@ -264,3 +264,33 @@ def test_second_model_timeout_preserves_unknown_attempted_usage():
     assert len(attempts) == 2
     assert attempts[0]["total_tokens"] == 5
     assert attempts[1]["total_tokens"] is None
+
+
+def test_structured_schema_is_requested_and_audit_serializable():
+    class ObservedReplay(ReplayChatCompletionClient):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **kwargs)
+            self.schemas = []
+
+        async def create(self, *args, **kwargs):
+            self.schemas.append(kwargs.get("json_output"))
+            return await super().create(*args, **kwargs)
+
+    model = ObservedReplay(
+        [
+            calls(FunctionCall(id="1", name="read_financial_evidence", arguments="{}")),
+            json.dumps(CLAIM),
+        ],
+        model_info=client([]).model_info,
+    )
+    captured = []
+    answer = AutoGenReviewer(model, audit=captured.append).review(
+        "q", lambda: {"claim": CLAIM, "answer": {}}
+    )
+    assert answer["claim"] == CLAIM
+    assert model.schemas[-1] is not None
+    schema = model.schemas[-1].model_json_schema()
+    assert schema["additionalProperties"] is False
+    assert set(schema["required"]) == set(CLAIM)
+    assert json.loads(captured[-1]["content"]) == CLAIM
+    json.dumps(captured)

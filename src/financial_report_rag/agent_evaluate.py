@@ -63,7 +63,7 @@ def _autogen_client(base_url, model):
     return OpenAIChatCompletionClient(
         model=model, base_url=f'http://{address}:{port}/v1', api_key='local-not-a-secret',
         model_info={'vision': False, 'function_calling': True, 'json_output': True,
-                    'structured_output': False, 'family': 'unknown'},
+                    'structured_output': True, 'family': 'unknown'},
         temperature=0, max_tokens=384, timeout=30, max_retries=0,
         http_client=httpx.AsyncClient(trust_env=False, follow_redirects=False,
                                       limits=httpx.Limits(max_keepalive_connections=0)))
