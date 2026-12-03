@@ -21,6 +21,8 @@ jobs:
       - name: Import embeddings without optional model runtimes
         run: uv run --locked python -c "import financial_report_rag.embeddings"
       - run: uv run pytest
+      - name: Optional AutoGen comparison tests
+        run: uv run --locked --group autogen pytest tests/test_autogen_compare.py
       - run: uv run ruff check .
       - run: uv run financial-report-rag demo
       - run: uv run python -m financial_report_rag.query_evaluate --partition all

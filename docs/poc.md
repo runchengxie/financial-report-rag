@@ -28,7 +28,7 @@ flowchart TD
 
 LangGraph coordinates the Apple evidence workflow. A-share execution uses pinned report profiles and Decimal directly. Report hashes, publication metadata and physical PDF page numbers accompany the evidence. The corpus covers Apple FY2024 and six A-share annual reports for 贵州茅台, 美的集团 and 宁德时代, FY2023/FY2024. Supported profit definitions are explicit. Report acquisition, indexes and databases reside under the external data root. Rules and BM25 are the defaults. The optional local planner must agree with a supported rule intent. RAGFlow is an optional adapter with mock coverage and a future live-service check.
 
-The public website replays recorded outcomes. The local Streamlit application executes the questions. Memory and multiagent execution described below are proposed experiments.
+The public website replays recorded outcomes. The local Streamlit application executes the questions. Optional local session memory and two-agent review are implemented; see [implementation and reproducible experiments](agent-collaboration.md). The proposals below describe pilot acceptance; engineering cases and local-model measurements do not replace independent human acceptance.
 
 ## Ten-minute demonstration
 

@@ -33,3 +33,5 @@ See [site setup and publication](docs/site.md) for static builds, browser checks
 See [evaluation readiness and recording](docs/evaluation-readiness.md) for the type gate, cache migration and independent human handoff.
 
 See [PoC briefing and acceptance](docs/poc.md) for the ten-minute demonstration, discovery worksheet and planned experiments.
+
+Optional [session memory](docs/memory.md), [bounded LangChain/LangGraph agent review](docs/agent-collaboration.md) and an [AutoGen comparison](docs/autogen.md) extend the local library and evaluation commands. The deterministic engine remains the default; implementation tests and local-model measurements are reported separately. These additions do not change the static website.
