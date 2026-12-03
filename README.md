@@ -34,6 +34,6 @@ See [evaluation readiness and recording](docs/evaluation-readiness.md) for the t
 
 See [PoC briefing and acceptance](docs/poc.md) for the ten-minute demonstration, discovery worksheet and planned experiments.
 
-Optional [session memory](docs/memory.md), [bounded LangChain/LangGraph agent review](docs/agent-collaboration.md) and an [AutoGen comparison](docs/autogen.md) extend the local library and evaluation commands. The deterministic engine remains the default; implementation tests and local-model measurements are reported separately. These additions do not change the static website.
+Optional [session memory](docs/memory.md), [bounded LangChain/LangGraph agent review](docs/agent-collaboration.md) and an [AutoGen comparison](docs/autogen.md) extend the local library and evaluation commands. The deterministic engine remains the default; implementation tests and local-model measurements are reported separately. The static website replays curated memory and agent-review records; live execution remains in the local library and application.
 
 [Measured outcomes and limitations](docs/agent-experiments-2026-12-03.md).

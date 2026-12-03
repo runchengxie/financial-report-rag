@@ -1,0 +1,140 @@
+---
+import { recordedMemoryCases, recordedAgentCases } from '../lib/agent-records';
+import { formatRecordedDate, formatRecordedDecimal } from '../lib/agent-view';
+import { t, type MessageKey } from '../lib/i18n';
+import { pathFor, type Locale } from '../lib/paths';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const copy = (key: string) => t(locale, key as MessageKey);
+const count = (value: number) => new Intl.NumberFormat(locale).format(value);
+const metric = (value?: string) => value ? copy(`record.metric.${value}`) : t(locale, 'record.empty');
+const operation = (value?: string) => value ? copy(`record.operation.${value}`) : t(locale, 'record.empty');
+const reason = (code: string | null) => copy(`record.reason.${['missing_context', 'ambiguous_profit', 'evidence_unavailable', 'agent_verification_failed'].includes(code ?? '') ? code : 'other'}`);
+---
+<section id="agent-experiments" class="section wrap" data-agent-showcase data-locale={locale}>
+  <div class="section-intro"><p class="eyebrow">{t(locale, 'agent.section')}</p><h2>{t(locale, 'agent.title')}</h2><p>{t(locale, 'agent.body')}</p></div>
+  <div class="experiment-shell">
+    <p class="experiment-notice" data-agent-notice>{t(locale, 'agent.notice')}</p>
+    <div class="experiment-tabs" role="tablist" aria-label={t(locale, 'agent.tabs')}>
+      <button type="button" role="tab" id="memory-tab" aria-controls="memory-view" aria-selected="true" data-experiment-tab="memory">{t(locale, 'agent.memoryTab')}</button>
+      <button type="button" role="tab" id="agents-tab" aria-controls="agents-view" aria-selected="false" tabindex="-1" data-experiment-tab="agents">{t(locale, 'agent.traceTab')}</button>
+    </div>
+    <div id="memory-view" role="tabpanel" aria-labelledby="memory-tab" data-experiment-view="memory">
+      <div class="scenario-buttons" role="group" aria-label={t(locale, 'memory.cases')}>
+        {recordedMemoryCases.map((item, index) => <button type="button" data-memory-case={item.id} aria-pressed={index === 0 ? 'true' : 'false'}>{copy(`memory.case.${item.category}`)}</button>)}
+      </div>
+      {recordedMemoryCases.map((item, caseIndex) => <article class="record-panel" data-memory-panel={item.id} hidden={caseIndex !== 0}>
+        {item.turns.map((turn, turnIndex) => <div class="memory-turn" data-memory-turn={turnIndex} data-status={turn.status} hidden={turnIndex !== 0}>
+          <div class="record-query"><p class="record-label">{t(locale, 'record.query')}</p><p class="record-question" lang="zh-CN">{turn.question}</p></div>
+          {item.category === 'user_isolation' && <p class="sample-note">{t(locale, 'memory.isolationNote')}</p>}
+          <div class="memory-grid">
+            <div>
+              <h3>{t(locale, 'record.context')}</h3>
+              <dl class="session-state">
+                <dt>{t(locale, 'record.user')}</dt><dd data-memory-user>{t(locale, turn.newActor ? 'record.user.other' : 'record.user.original')}</dd>
+                <dt>{t(locale, 'record.company')}</dt><dd data-memory-company>{turn.context.company ?? t(locale, 'record.empty')}</dd>
+                <dt>{t(locale, 'record.year')}</dt><dd data-memory-year>{turn.context.year ? `FY${turn.context.year}` : t(locale, 'record.empty')}</dd>
+                <dt>{t(locale, 'record.metric')}</dt><dd>{metric(turn.context.metric)}</dd>
+                <dt>{t(locale, 'record.operation')}</dt><dd data-memory-operation>{operation(turn.context.operation)}</dd>
+                <dt>{t(locale, 'record.cutoff')}</dt><dd><time data-memory-cutoff datetime={turn.cutoff}>{formatRecordedDate(turn.cutoff, locale)}</time></dd>
+                <dt>{t(locale, 'record.reset')}</dt><dd>{t(locale, turn.reset ? 'record.yes' : 'record.no')}</dd>
+              </dl>
+            </div>
+            <div class="record-outcome" role="status" aria-live="polite">
+              <p class="record-status">{copy(`record.status.${turn.status}`)}</p>
+              <p class="record-label">{t(locale, 'record.answer')}</p>
+              <p class="record-value" data-memory-value>{turn.numeric.value === undefined ? '' : `${formatRecordedDecimal(turn.numeric.value, locale)} ${turn.numeric.unit === 'percent' ? '%' : turn.numeric.unit}`}</p>
+              {turn.status !== 'answered' && <p>{reason(turn.code)}</p>}
+              {turn.citations.length > 0 && <ul class="citation-list">{turn.citations.map(c => <li><span>{c.fiscal_period}</span> · {t(locale, 'record.page')} {count(c.pdf_page)} · <time datetime={c.published}>{formatRecordedDate(c.published, locale)}</time></li>)}</ul>}
+            </div>
+          </div>
+          <details class="record-provenance"><summary>{t(locale, 'record.provenance')}</summary><dl class="session-state">
+            <dt>{t(locale, 'record.case')}</dt><dd><code>{item.id}</code></dd>
+            <dt>{t(locale, 'record.revision')}</dt><dd><code>{item.sourceRevision}</code></dd>
+            {turn.citations.map(c => <><dt>{t(locale, 'record.source')}</dt><dd><code>{c.source_identity}</code></dd><dt>{t(locale, 'record.period')}</dt><dd>{c.fiscal_period}</dd><dt>{t(locale, 'record.reportPeriod')}</dt><dd>{c.report_fiscal_period}</dd><dt>{t(locale, 'record.hash')}</dt><dd><code>{c.sha256}</code></dd></>)}
+          </dl></details>
+        </div>)}
+      </article>)}
+      <div class="record-controls"><button type="button" data-memory-previous disabled>{t(locale, 'record.previous')}</button><span data-memory-position data-template={t(locale, 'record.turn')}>{t(locale, 'record.turn', { current: 1, total: 2 })}</span><button type="button" data-memory-next>{t(locale, 'record.next')}</button></div>
+      <p class="experiment-footnote">{t(locale, 'record.memoryNote')}</p>
+    </div>
+    <div id="agents-view" role="tabpanel" aria-labelledby="agents-tab" data-experiment-view="agents" hidden>
+      <div class="scenario-buttons" role="group" aria-label={t(locale, 'agent.cases')}>
+        {recordedAgentCases.map((item, index) => <button type="button" data-agent-case={item.id} aria-pressed={index === 0 ? 'true' : 'false'}>{copy(`agent.case.${item.id}`)}</button>)}
+      </div>
+      {recordedAgentCases.map((item, index) => <article class="record-panel" data-agent-panel={item.id} hidden={index !== 0}>
+        <div class="record-query"><p class="record-label">{t(locale, 'record.query')}</p><p class="record-question" lang="zh-CN">{item.question}</p></div>
+        <ol class="agent-events">{item.events.map((event, eventIndex) => <li data-agent-event={eventIndex} hidden={eventIndex > 0} class:list={{ 'is-current': eventIndex === 0 }}>
+          <span class="event-number">{count(eventIndex + 1).padStart(2, '0')}</span><div><h3>{t(locale, event.role === 'verifier' ? 'agent.verifier' : 'agent.worker')} · {t(locale, event.kind === 'tool' ? 'agent.tool' : 'agent.model')}</h3><p>{event.kind === 'tool' ? 'read_financial_evidence()' : event.total_tokens == null ? t(locale, 'agent.unknown') : `${count(event.total_tokens)} ${t(locale, 'agent.tokens')}`}</p></div>
+        </li>)}</ol>
+        <div class="record-outcome agent-publication" data-agent-publication data-status={item.status} hidden role="status" aria-live="polite">
+          <h3>{t(locale, 'agent.publication')}</h3><p class="record-status">{copy(`record.status.${item.status}`)}</p>
+          <p class="record-value" data-agent-value>{item.value === null ? '' : `${formatRecordedDecimal(item.value, locale)} ${item.unit === 'percent' ? '%' : item.unit}`}</p>
+          {item.status !== 'answered' && <p>{reason(item.code)}</p>}
+        </div>
+        <p class="agent-waiting" data-agent-waiting>{t(locale, 'agent.waiting')}</p>
+        <dl class="run-totals"><dt>{t(locale, 'agent.calls')}</dt><dd>{count(item.modelCalls)}</dd><dt>{t(locale, 'agent.runTokens')}</dt><dd>{count(item.reportedTokens)} <span data-agent-usage>{t(locale, item.usageComplete ? 'agent.complete' : 'agent.incomplete')}</span></dd></dl>
+        <details class="record-provenance"><summary>{t(locale, 'record.provenance')}</summary><dl class="session-state">
+          <dt>{t(locale, 'record.case')}</dt><dd><code>{item.caseId}</code></dd>
+          <dt>{t(locale, 'record.revision')}</dt><dd><code>{item.sourceRevision}</code></dd>
+          <dt>{t(locale, 'record.source')}</dt><dd><a href={item.source.source_url}>{item.source.source_identity}</a></dd>
+          <dt>{t(locale, 'record.page')}</dt><dd>{count(item.source.pdf_page)}</dd>
+          <dt>{t(locale, 'record.published')}</dt><dd><time datetime={item.source.published}>{formatRecordedDate(item.source.published, locale)}</time></dd>
+          <dt>{t(locale, 'record.hash')}</dt><dd><code>{item.source.sha256}</code></dd>
+        </dl></details>
+      </article>)}
+      <div class="record-controls"><button type="button" data-agent-previous disabled>{t(locale, 'record.previous')}</button><span data-agent-position data-template={t(locale, 'record.step')}>{t(locale, 'record.step', { current: 1, total: 7 })}</span><button type="button" data-agent-next>{t(locale, 'record.next')}</button></div>
+      <p class="experiment-footnote">{t(locale, 'agent.traceNote')}</p>
+    </div>
+  </div>
+  <p class="experiment-guide"><a class="text-link" href={pathFor(locale, 'docs/agent-collaboration')}>{t(locale, 'agent.guide')} →</a></p>
+</section>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-agent-showcase]').forEach(root => {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-experiment-tab]')];
+    const setTab = (selected: HTMLButtonElement) => {
+      tabs.forEach(tab => { const active = tab === selected; tab.setAttribute('aria-selected', String(active)); tab.tabIndex = active ? 0 : -1; });
+      root.querySelectorAll<HTMLElement>('[data-experiment-view]').forEach(panel => { panel.hidden = panel.dataset.experimentView !== selected.dataset.experimentTab; });
+    };
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => setTab(tab));
+      tab.addEventListener('keydown', event => {
+        let next = index;
+        if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
+        else if (event.key === 'ArrowLeft') next = (index + tabs.length - 1) % tabs.length;
+        else if (event.key === 'Home') next = 0;
+        else if (event.key === 'End') next = tabs.length - 1;
+        else return;
+        event.preventDefault(); setTab(tabs[next]); tabs[next].focus();
+      });
+    });
+    const formatter = new Intl.NumberFormat(root.dataset.locale);
+    function connect(kind: 'memory' | 'agent', stepAttribute: string) {
+      const buttons = [...root.querySelectorAll<HTMLButtonElement>(`[data-${kind}-case]`)];
+      const panels = [...root.querySelectorAll<HTMLElement>(`[data-${kind}-panel]`)];
+      const previous = root.querySelector<HTMLButtonElement>(`[data-${kind}-previous]`)!;
+      const next = root.querySelector<HTMLButtonElement>(`[data-${kind}-next]`)!;
+      const position = root.querySelector<HTMLElement>(`[data-${kind}-position]`)!;
+      let selected = 0; let step = 0;
+      const render = () => {
+        buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === selected)));
+        panels.forEach((panel, i) => { panel.hidden = i !== selected; });
+        const panel = panels[selected];
+        const steps = [...panel.querySelectorAll<HTMLElement>(`[${stepAttribute}]`)];
+        const total = steps.length + (kind === 'agent' ? 1 : 0);
+        steps.forEach((item, i) => { item.hidden = kind === 'agent' ? i > step : i !== step; item.classList.toggle('is-current', i === step); });
+        if (kind === 'agent') {
+          panel.querySelector<HTMLElement>('[data-agent-publication]')!.hidden = step !== steps.length;
+          panel.querySelector<HTMLElement>('[data-agent-waiting]')!.hidden = step === steps.length;
+        }
+        previous.disabled = step === 0; next.disabled = step === total - 1;
+        position.textContent = position.dataset.template!.replace('{current}', formatter.format(step + 1)).replace('{total}', formatter.format(total));
+      };
+      buttons.forEach((button, i) => button.addEventListener('click', () => { selected = i; step = 0; render(); }));
+      previous.addEventListener('click', () => { if (step > 0) step--; render(); });
+      next.addEventListener('click', () => { const length = panels[selected].querySelectorAll(`[${stepAttribute}]`).length + (kind === 'agent' ? 1 : 0); if (step < length - 1) step++; render(); });
+      render();
+    }
+    connect('memory', 'data-memory-turn'); connect('agent', 'data-agent-event');
+  });
+</script>

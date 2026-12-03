@@ -1,0 +1,23 @@
+---
+import { comparisonSnapshot } from '../lib/agent-records';
+import { t, type MessageKey } from '../lib/i18n';
+import { pathFor, type Locale } from '../lib/paths';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const integer = new Intl.NumberFormat(locale);
+const seconds = new Intl.NumberFormat(locale, { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+---
+<div class="agent-comparison">
+  <h3>{t(locale, 'comparison.title')}</h3><p>{t(locale, 'comparison.body')}</p>
+  <p class="memory-summary">{t(locale, 'comparison.memory', { conversations: comparisonSnapshot.memoryConversations, turns: comparisonSnapshot.memoryTurns, context: comparisonSnapshot.memoryContext, actions: comparisonSnapshot.memoryActions, agreements: comparisonSnapshot.engineComparisons })}</p>
+  <p class="sample-note">{integer.format(comparisonSnapshot.tests)} {t(locale, 'evaluation.tests')} · {t(locale, 'evaluation.tests.note', { revision: comparisonSnapshot.appRevision })}</p>
+  <p class="comparison-scroll-hint">{t(locale, 'comparison.scroll')}</p>
+  <div class="comparison-scroll" role="region" aria-label={t(locale, 'comparison.title')} tabindex="0"><table>
+    <thead><tr>{(['configuration','correct','p50','p95','calls','tokens'] as const).map(key => <th scope="col">{t(locale, `comparison.${key}`)}</th>)}</tr></thead>
+    <tbody>{comparisonSnapshot.rows.map(row => <tr data-comparison-row={row.id}>
+      <th scope="row">{t(locale, `comparison.${row.id}` as MessageKey)}</th><td>{row.correct}/{row.total}</td><td>{seconds.format(row.p50Ms / 1000)}</td><td>{seconds.format(row.p95Ms / 1000)}</td><td>{integer.format(row.modelCalls)}</td><td>{integer.format(row.reportedTokens)}{!row.usageComplete && <small>{t(locale, 'agent.incomplete')}</small>}</td>
+    </tr>)}</tbody>
+  </table></div>
+  <p class="sample-note">{t(locale, 'comparison.limits')}</p>
+  <a class="text-link" href={pathFor(locale, 'docs/agent-experiments-2026-12-03')}>{t(locale, 'comparison.record')} →</a>
+</div>

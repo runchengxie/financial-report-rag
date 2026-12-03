@@ -27,7 +27,7 @@ AutoGen 其余三题拒答，没有发布未经核验的数值。中断调用缺
 
 最终后端通过 507 项测试、Ruff、含模型库的完整类型门禁，并分别核对有/无 AutoGen 的环境；67 道临时意图题和合成命令行演示通过。安装后的 wheel 在源码目录外检查导入。框架单元测试实际执行框架的消息和工具流程，但模型是脚本化合成对象；真实模型证据仅为上表的单独实测。
 
-PoC 文档会被静态站引用，初始 CI 捕获了新增的仓库内相对链接；改成明确的 GitHub 链接后，本地 Astro 检查、18 项 Node 测试、构建、16 页发布范围检查及 6 项桌面/移动浏览器检查均通过。本轮没有请求或执行 Pages 发布。
+在较早的后端交付中，PoC 文档被静态站引用，初始 CI 捕获了新增的仓库内相对链接；改成明确的 GitHub 链接后，本地 Astro 检查、18 项 Node 测试、构建、16 页发布范围检查及 6 项桌面/移动浏览器检查均通过。那次后端交付没有请求或执行 Pages 发布。后续回放网页版本及其扩展后的页面范围见[站点指南](https://github.com/runchengxie/financial-report-rag/blob/main/docs/site.zh-CN.md)。
 
 相关的 [Orchestrator 交接 PR #11](https://github.com/runchengxie/quant-task-orchestrator/pull/11) 已合并至 `47e39c4b4300cacc6c21083caf02cefb54d9e352`，185 项测试通过、8 项按需集成跳过，合并后的 CI 通过。独立的合成演示覆盖恢复、工作者交接、重启和按任务代次验收。两个仓库仍是独立组件，不表示已完成生产 Runtime 集成。
 

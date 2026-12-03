@@ -4,7 +4,7 @@ import { mkdtemp, mkdir, writeFile, rename, rm, symlink } from 'node:fs/promises
 import { tmpdir } from 'node:os';
 import { join, basename } from 'node:path';
 import { spawnSync } from 'node:child_process';
-const routes=['','docs/','docs/guide/', 'docs/poc/', 'docs/human-run/','docs/a-share-models/','docs/validation-2026-12-02/','docs/validation-a-share-2026-12-02/'];
+const routes=['','docs/','docs/guide/', 'docs/poc/', 'docs/human-run/','docs/a-share-models/','docs/validation-2026-12-02/','docs/validation-a-share-2026-12-02/','docs/memory/','docs/agent-collaboration/','docs/autogen/','docs/agent-experiments-2026-12-03/'];
 async function fixture(run) {
   const output=await mkdtemp(join(tmpdir(),'financial-site-boundary-'));
   try {
@@ -47,4 +47,14 @@ test('decoded targets must remain inside the publication directory',()=>fixture(
     await writeFile(join(output,'index.html'),`<html lang="en"><a href="/financial-report-rag/%2e%2e%2f${name}">Outside</a></html>`);
     assert.notEqual(validate().status,0);
   } finally {await rm(outside);}
+}));
+
+test('rejects an omitted reviewed agent guide',()=>fixture(async(output,validate)=>{
+  await rm(join(output,'zh-CN/docs/memory'),{recursive:true});
+  assert.notEqual(validate().status,0);
+}));
+test('rejects an extra document even beside all 24 reviewed pages',()=>fixture(async(output,validate)=>{
+  const path=join(output,'docs/agent-future');await mkdir(path,{recursive:true});
+  await writeFile(join(path,'index.html'),'<html lang="en"></html>');
+  assert.notEqual(validate().status,0);
 }));

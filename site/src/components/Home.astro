@@ -1,5 +1,7 @@
 ---
 import EvidenceReplay from './EvidenceReplay.astro';
+import AgentShowcase from './AgentShowcase.astro';
+import AgentComparison from './AgentComparison.astro';
 import { t } from '../lib/i18n';
 import { pathFor, type Locale } from '../lib/paths';
 interface Props { locale: Locale }
@@ -8,7 +10,6 @@ const stages = [1, 2, 3, 4] as const;
 const metrics = [
   { value: '36/36', title: 'evaluation.numeric', note: 'evaluation.numeric.note' },
   { value: '60', title: 'evaluation.cases', note: 'evaluation.cases.note' },
-  { value: '306', title: 'evaluation.tests', note: 'evaluation.tests.note' },
 ] as const;
 const retrieval = [
   { label: 'evaluation.bm25', recall: '1.000', mrr: '0.907', percent: '100%', primary: true },
@@ -49,19 +50,24 @@ const retrieval = [
     <EvidenceReplay locale={locale} />
   </section>
 
+  <AgentShowcase locale={locale} />
+
   <section id="method" class="method-section">
     <div class="wrap section">
       <div class="section-intro"><p class="eyebrow">{t(locale, 'section.method')}</p><h2>{t(locale, 'method.title')}</h2><p>{t(locale, 'method.body')}</p></div>
       <ol class="method-grid">
         {stages.map(stage => <li><span class="stage-number">0{stage}</span><h3>{t(locale, `method.${stage}.title`)}</h3><p>{t(locale, `method.${stage}.body`)}</p></li>)}
       </ol>
+      <aside class="optional-method"><h3>{t(locale, 'method.optional.title')}</h3><p>{t(locale, 'method.optional.body')}</p></aside>
       <div class="method-foot"><p><span aria-hidden="true">↳</span> {t(locale, 'method.rule')}</p><small>{t(locale, 'method.stack')}</small></div>
     </div>
   </section>
 
   <section id="evaluation" class="section wrap evaluation-section">
     <div class="section-intro"><p class="eyebrow">{t(locale, 'section.evaluation')}</p><h2>{t(locale, 'evaluation.title')}</h2><p>{t(locale, 'evaluation.body')}</p></div>
-    <div class="metric-grid">{metrics.map(metric => <div class="metric"><strong>{metric.value}</strong><h3>{t(locale, metric.title)}</h3><p>{t(locale, metric.note)}</p></div>)}</div>
+    <AgentComparison locale={locale} />
+    <h3 class="historical-heading">{t(locale, 'comparison.older')}</h3>
+    <div class="metric-grid historical-metrics">{metrics.map(metric => <div class="metric"><strong>{metric.value}</strong><h3>{t(locale, metric.title)}</h3><p>{t(locale, metric.note)}</p></div>)}</div>
     <div class="experiment-grid">
       <div class="retrieval-panel">
         <h3>{t(locale, 'evaluation.retrieval')}</h3><p class="sample-note">{t(locale, 'evaluation.sample')}</p>

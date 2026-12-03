@@ -43,3 +43,11 @@ test('routes PoC and blind-run instructions in both languages', () => {
     assert.equal(rewrite(`${id}.zh-CN.md`), `/financial-report-rag/zh-CN/docs/${id}/`);
   }
 });
+
+test('routes only the four reviewed agent guides in both locales', () => {
+  for (const id of ['memory', 'agent-collaboration', 'autogen', 'agent-experiments-2026-12-03']) {
+    assert.equal(rewrite(`../${id}.md#scope`), `/financial-report-rag/docs/${id}/#scope`);
+    assert.equal(rewrite(`${id}.zh-CN.md`), `/financial-report-rag/zh-CN/docs/${id}/`);
+  }
+  for (const url of ['superpowers/specs/internal.md', 'agent-future.md', 'responses-case.json']) assert.equal(rewrite(url), url);
+});
