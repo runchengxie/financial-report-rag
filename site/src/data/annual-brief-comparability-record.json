@@ -1,0 +1,220 @@
+{
+  "schema_version": "annual-brief.v1",
+  "company": "宁德时代",
+  "stock_code": "300750",
+  "current_period": "FY2024",
+  "previous_period": "FY2023",
+  "as_of": "2025-06-01",
+  "status": "blocked",
+  "metrics": [
+    {
+      "metric": "revenue",
+      "current": {
+        "value": "362012554000",
+        "source_value": "362012554",
+        "source_unit": "千元",
+        "currency": "CNY",
+        "period": "FY2024",
+        "period_type": "annual",
+        "definition": "revenue",
+        "source_id": "cninfo:GD165627:1222806982",
+        "evidence_label": "fact_source_reported",
+        "basis": "annual_as_presented"
+      },
+      "previous": {
+        "value": "400917045000",
+        "source_value": "400917045",
+        "source_unit": "千元",
+        "currency": "CNY",
+        "period": "FY2023",
+        "period_type": "annual",
+        "definition": "revenue",
+        "source_id": "cninfo:GD165627:1222806982",
+        "evidence_label": "fact_source_reported",
+        "basis": "annual_as_presented"
+      },
+      "original_previous": {
+        "value": "400917044900.00",
+        "source_value": "40091704.49",
+        "source_unit": "万元",
+        "currency": "CNY",
+        "period": "FY2023",
+        "period_type": "annual",
+        "definition": "revenue",
+        "source_id": "cninfo:GD165627:1219313047",
+        "evidence_label": "fact_source_reported",
+        "basis": "annual_as_presented"
+      },
+      "comparison_status": "not_comparable",
+      "change": null,
+      "growth_pct": null,
+      "growth_reason": "prior_value_changed"
+    },
+    {
+      "metric": "attributable_net_income",
+      "current": {
+        "value": "50744682000",
+        "source_value": "50744682",
+        "source_unit": "千元",
+        "currency": "CNY",
+        "period": "FY2024",
+        "period_type": "annual",
+        "definition": "attributable_net_income",
+        "source_id": "cninfo:GD165627:1222806982",
+        "evidence_label": "fact_source_reported",
+        "basis": "annual_as_presented"
+      },
+      "previous": {
+        "value": "44121248000",
+        "source_value": "44121248",
+        "source_unit": "千元",
+        "currency": "CNY",
+        "period": "FY2023",
+        "period_type": "annual",
+        "definition": "attributable_net_income",
+        "source_id": "cninfo:GD165627:1222806982",
+        "evidence_label": "fact_source_reported",
+        "basis": "annual_as_presented"
+      },
+      "original_previous": {
+        "value": "44121248300.00",
+        "source_value": "4412124.83",
+        "source_unit": "万元",
+        "currency": "CNY",
+        "period": "FY2023",
+        "period_type": "annual",
+        "definition": "attributable_net_income",
+        "source_id": "cninfo:GD165627:1219313047",
+        "evidence_label": "fact_source_reported",
+        "basis": "annual_as_presented"
+      },
+      "comparison_status": "not_comparable",
+      "change": null,
+      "growth_pct": null,
+      "growth_reason": "prior_value_changed"
+    },
+    {
+      "metric": "adjusted_attributable_net_income",
+      "current": {
+        "value": "44992919000",
+        "source_value": "44992919",
+        "source_unit": "千元",
+        "currency": "CNY",
+        "period": "FY2024",
+        "period_type": "annual",
+        "definition": "adjusted_attributable_net_income",
+        "source_id": "cninfo:GD165627:1222806982",
+        "evidence_label": "fact_source_reported",
+        "basis": "annual_as_presented"
+      },
+      "previous": {
+        "value": "40091674000",
+        "source_value": "40091674",
+        "source_unit": "千元",
+        "currency": "CNY",
+        "period": "FY2023",
+        "period_type": "annual",
+        "definition": "adjusted_attributable_net_income",
+        "source_id": "cninfo:GD165627:1222806982",
+        "evidence_label": "fact_source_reported",
+        "basis": "annual_as_presented"
+      },
+      "original_previous": {
+        "value": "40091673700.00",
+        "source_value": "4009167.37",
+        "source_unit": "万元",
+        "currency": "CNY",
+        "period": "FY2023",
+        "period_type": "annual",
+        "definition": "adjusted_attributable_net_income",
+        "source_id": "cninfo:GD165627:1219313047",
+        "evidence_label": "fact_source_reported",
+        "basis": "annual_as_presented"
+      },
+      "comparison_status": "not_comparable",
+      "change": null,
+      "growth_pct": null,
+      "growth_reason": "prior_value_changed"
+    }
+  ],
+  "checks": [
+    {
+      "code": "source_verified",
+      "status": "passed",
+      "metric": null,
+      "source_ids": [
+        "cninfo:GD165627:1222806982"
+      ]
+    },
+    {
+      "code": "source_verified",
+      "status": "passed",
+      "metric": null,
+      "source_ids": [
+        "cninfo:GD165627:1219313047"
+      ]
+    },
+    {
+      "code": "prior_value_changed",
+      "status": "failed",
+      "metric": "revenue",
+      "source_ids": [
+        "cninfo:GD165627:1222806982",
+        "cninfo:GD165627:1219313047"
+      ]
+    },
+    {
+      "code": "prior_value_changed",
+      "status": "failed",
+      "metric": "attributable_net_income",
+      "source_ids": [
+        "cninfo:GD165627:1222806982",
+        "cninfo:GD165627:1219313047"
+      ]
+    },
+    {
+      "code": "prior_value_changed",
+      "status": "failed",
+      "metric": "adjusted_attributable_net_income",
+      "source_ids": [
+        "cninfo:GD165627:1222806982",
+        "cninfo:GD165627:1219313047"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "source_id": "cninfo:GD165627:1222806982",
+      "title": "2024年年度报告",
+      "published": "2025-03-15",
+      "sha256": "b4f1713d7b821eb076c102711d177fe942ccc2bc8dd171ae5d7a95799a65b0ad",
+      "pdf_page": 9,
+      "source_url": "https://static.cninfo.com.cn/finalpage/2025-03-15/1222806982.PDF",
+      "report_fiscal_period": "FY2024",
+      "retrieved_at": "2026-12-04T16:13:14.399811+00:00",
+      "evidence_label": "fact_source_reported"
+    },
+    {
+      "source_id": "cninfo:GD165627:1219313047",
+      "title": "2023年年度报告",
+      "published": "2024-03-16",
+      "sha256": "6081f0377617dddb82f900569d6458c278a7ab26697b34c87684188eac083471",
+      "pdf_page": 7,
+      "source_url": "https://static.cninfo.com.cn/finalpage/2024-03-16/1219313047.PDF",
+      "report_fiscal_period": "FY2023",
+      "retrieved_at": "2026-12-04T16:13:14.793230+00:00",
+      "evidence_label": "fact_source_reported"
+    }
+  ],
+  "limitations": [
+    "bounded_annual_metrics",
+    "no_causal_evidence",
+    "no_market_consensus",
+    "no_transcript"
+  ],
+  "questions": [
+    "check_growth_drivers",
+    "check_profit_quality",
+    "check_comparability_disclosures"
+  ]
+}

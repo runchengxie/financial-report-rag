@@ -1,12 +1,13 @@
 import { expect, test } from '@playwright/test';
 
 const base = '/financial-report-rag/';
+const previewOrigin = `http://127.0.0.1:${process.env.SITE_PREVIEW_PORT || '18748'}`;
 
 test('English home, static replay, refusal and Chinese switching', async ({ page }, testInfo) => {
   const errors: string[] = [];
   const remote: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
-  page.on('request', request => { if (!request.url().startsWith('http://127.0.0.1:18748')) remote.push(request.url()); });
+  page.on('request', request => { if (!request.url().startsWith(previewOrigin)) remote.push(request.url()); });
   await page.goto(base);
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Financial evidence.');
@@ -85,7 +86,7 @@ test('recorded memory follows turns, resets context and revalidates cutoff', asy
 
 test('agent trace reveals a publication decision and clears prior answers on refusal', async ({ page }, testInfo) => {
   const remote: string[] = [];
-  page.on('request', r => { if (!r.url().startsWith('http://127.0.0.1:18748')) remote.push(r.url()); });
+  page.on('request', r => { if (!r.url().startsWith(previewOrigin)) remote.push(r.url()); });
   await page.goto(base);
   await page.locator('[data-experiment-tab="agents"]').click();
   for (let i = 0; i < 6; i++) await page.locator('[data-agent-next]').click();

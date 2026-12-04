@@ -8,7 +8,7 @@ const en = {
   'ledger.page': 'PDF PAGE 05', 'ledger.date': '2025-04-03 · PUBLICATION',
   'ledger.pinned': 'PINNED DISCLOSURE', 'ledger.path': 'SOURCE / EVIDENCE / CALCULATION',
   'site.description': 'This demo shows recorded financial answers from selected reports, with source evidence and evaluation limits.',
-  'nav.overview': 'Overview', 'nav.method': 'How it works', 'nav.evaluation': 'Evaluation',
+  'nav.annual': 'Annual brief', 'nav.overview': 'Overview', 'nav.method': 'How it works', 'nav.evaluation': 'Evaluation',
   'nav.agents': 'Agent replay', 'nav.docs': 'Documentation', 'nav.source': 'Repository', 'nav.menu': 'Navigation',
   'nav.language': '切换到中文', 'nav.skip': 'Skip to content',
   'hero.eyebrow': 'FINANCIAL REPORTS / RESEARCH PROTOTYPE',
@@ -48,7 +48,7 @@ const en = {
   'scope.documents': 'Start with the details', 'scope.documents.body': 'Reproduce the demo, understand the source profiles, or inspect the measured failures.',
   'scope.documents.link': 'Browse documentation',
   'footer.note': 'Learning and portfolio research demo.',
-  'footer.snapshot': 'Evidence snapshot · 2026-12-03 · backend ef52d08',
+  'footer.snapshot': 'Recorded evidence · source dates and experiment revisions accompany each case',
   'footer.top': 'Back to top',
   'docs.title': 'Documentation', 'docs.intro': 'Choose a guide to check the supported scope or reproduce the recorded experiments.',
   'docs.onThisPage': 'On this page', 'docs.back': 'All documentation', 'docs.read': 'Read document',
@@ -153,6 +153,7 @@ const en = {
 };
 
 const zh: Record<keyof typeof en, string> = {
+  'nav.annual': '年度简报',
   'site.name': '财报证据',
   'brand.caption': '报告 / 证据', 'scope.label': '当前 A 股范围',
   'ledger.disclosure': '披露文件 / 001', 'ledger.verified': '固定来源',
@@ -200,7 +201,7 @@ const zh: Record<keyof typeof en, string> = {
   'scope.documents': '从具体记录开始', 'scope.documents.body': '文档介绍演示复现方法和报告配置，也保留了实验中的成功与失败记录。',
   'scope.documents.link': '浏览项目文档',
   'footer.note': '用于学习和作品展示的研究演示。',
-  'footer.snapshot': '证据快照 · 2026-12-03 · 后端版本 ef52d08',
+  'footer.snapshot': '已记录的证据 · 来源日期与实验版本随案例展示',
   'footer.top': '回到顶部',
   'docs.title': '项目文档', 'docs.intro': '选择指南，查看支持范围或复现已记录的实验。',
   'docs.onThisPage': '本页目录', 'docs.back': '全部文档', 'docs.read': '阅读文档',

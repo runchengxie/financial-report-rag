@@ -1,0 +1,30 @@
+{
+  "schema_version": "annual-brief.v1",
+  "company": "贵州茅台",
+  "stock_code": "600519",
+  "current_period": "FY2024",
+  "previous_period": "FY2023",
+  "as_of": "2024-06-01",
+  "status": "blocked",
+  "metrics": [],
+  "checks": [
+    {
+      "code": "cutoff_unavailable",
+      "status": "failed",
+      "metric": null,
+      "source_ids": []
+    }
+  ],
+  "sources": [],
+  "limitations": [
+    "bounded_annual_metrics",
+    "no_causal_evidence",
+    "no_market_consensus",
+    "no_transcript"
+  ],
+  "questions": [
+    "check_growth_drivers",
+    "check_profit_quality",
+    "check_comparability_disclosures"
+  ]
+}

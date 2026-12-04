@@ -37,3 +37,5 @@ See [PoC briefing and acceptance](docs/poc.md) for the ten-minute demonstration,
 Optional [session memory](docs/memory.md), [bounded LangChain/LangGraph agent review](docs/agent-collaboration.md) and an [AutoGen comparison](docs/autogen.md) extend the local library and evaluation commands. The deterministic engine remains the default; implementation tests and local-model measurements are reported separately. The static website replays curated memory and agent-review records; live execution remains in the local library and application.
 
 [Measured outcomes and limitations](docs/agent-experiments-2026-12-03.md).
+
+Generate a [source-backed annual comparison brief](docs/annual-brief.md) with evidence labels, original-versus-comparative tie-outs, per-metric readiness and localized HTML/JSON output. The website replays verified Maotai, cutoff and CATL mismatch records.

@@ -18,12 +18,17 @@ METRICS = {'revenue': '营业收入', 'attributable_net_income': '归母净利�
 _AMOUNT = re.compile(r'(?<![\d,])-?\d{1,3}(?:,\d{3})+(?:\.\d+)?(?![\d,])')
 
 
-def parse_summary(text, *, year, source_unit, prior_column):
+def parse_summary(text, *, year, source_unit, prior_column, requested_metrics=None):
     """Parse only an explicitly profiled annual accounting-summary table.
 
     Layout columns may include both before/after restatement. The pinned profile
     selects the prior as-presented column; no generic table/period inference.
+    The default requires every metric. An explicit subset lets the annual brief
+    isolate a failed metric while preserving unrelated, uniquely parsed rows.
     """
+    required = set(METRICS) if requested_metrics is None else set(requested_metrics)
+    if not required or not required <= set(METRICS):
+        raise ValueError('Unsupported requested metrics')
     compact = re.sub(r'\s+', '', text)
     if ('主要会计数据' not in compact or f'{year}年' not in compact
             or f'{year - 1}年' not in compact or source_unit not in {'元', '千元', '万元'}
@@ -62,6 +67,8 @@ def parse_summary(text, *, year, source_unit, prior_column):
                       else 'attributable_net_income')
         else:
             continue
+        if metric not in required:
+            continue
         if (source_unit == '元' and '单位：元' not in compact
                 or source_unit != '元' and f'（{source_unit}）' not in label
                 and f'({source_unit})' not in label):
@@ -75,7 +82,7 @@ def parse_summary(text, *, year, source_unit, prior_column):
                           'source_previous': str(values[prior_column]),
                           'source_unit': source_unit,
                           'quote': '\n'.join(lines[quote_start:quote_end]).strip()}
-    if set(result) != set(METRICS):
+    if set(result) != required:
         raise ValueError('Missing unique summary metrics')
     return result
 

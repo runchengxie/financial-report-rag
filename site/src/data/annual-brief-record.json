@@ -1,0 +1,295 @@
+{
+  "schema_version": "annual-brief.v1",
+  "company": "贵州茅台",
+  "stock_code": "600519",
+  "current_period": "FY2024",
+  "previous_period": "FY2023",
+  "as_of": "2025-06-01",
+  "status": "ready",
+  "metrics": [
+    {
+      "metric": "revenue",
+      "current": {
+        "value": "170899152276.34",
+        "source_value": "170899152276.34",
+        "source_unit": "元",
+        "currency": "CNY",
+        "period": "FY2024",
+        "period_type": "annual",
+        "definition": "revenue",
+        "source_id": "cninfo:gssh0600519:1222993920",
+        "evidence_label": "fact_source_reported",
+        "basis": "annual_as_presented"
+      },
+      "previous": {
+        "value": "147693604994.14",
+        "source_value": "147693604994.14",
+        "source_unit": "元",
+        "currency": "CNY",
+        "period": "FY2023",
+        "period_type": "annual",
+        "definition": "revenue",
+        "source_id": "cninfo:gssh0600519:1222993920",
+        "evidence_label": "fact_source_reported",
+        "basis": "annual_as_presented"
+      },
+      "original_previous": {
+        "value": "147693604994.14",
+        "source_value": "147693604994.14",
+        "source_unit": "元",
+        "currency": "CNY",
+        "period": "FY2023",
+        "period_type": "annual",
+        "definition": "revenue",
+        "source_id": "cninfo:gssh0600519:1219506510",
+        "evidence_label": "fact_source_reported",
+        "basis": "annual_as_presented"
+      },
+      "comparison_status": "comparable",
+      "change": {
+        "value": "23205547282.20",
+        "unit": "CNY",
+        "formula": "current - previous",
+        "source_ids": [
+          "cninfo:gssh0600519:1222993920"
+        ],
+        "evidence_label": "derived_calculation"
+      },
+      "growth_pct": {
+        "value": "15.7119512947908071888926682379166723967106883215744150436603",
+        "unit": "percent",
+        "formula": "(current - previous) / previous * 100",
+        "source_ids": [
+          "cninfo:gssh0600519:1222993920"
+        ],
+        "evidence_label": "derived_calculation"
+      },
+      "growth_reason": null
+    },
+    {
+      "metric": "attributable_net_income",
+      "current": {
+        "value": "86228146421.62",
+        "source_value": "86228146421.62",
+        "source_unit": "元",
+        "currency": "CNY",
+        "period": "FY2024",
+        "period_type": "annual",
+        "definition": "attributable_net_income",
+        "source_id": "cninfo:gssh0600519:1222993920",
+        "evidence_label": "fact_source_reported",
+        "basis": "annual_as_presented"
+      },
+      "previous": {
+        "value": "74734071550.75",
+        "source_value": "74734071550.75",
+        "source_unit": "元",
+        "currency": "CNY",
+        "period": "FY2023",
+        "period_type": "annual",
+        "definition": "attributable_net_income",
+        "source_id": "cninfo:gssh0600519:1222993920",
+        "evidence_label": "fact_source_reported",
+        "basis": "annual_as_presented"
+      },
+      "original_previous": {
+        "value": "74734071550.75",
+        "source_value": "74734071550.75",
+        "source_unit": "元",
+        "currency": "CNY",
+        "period": "FY2023",
+        "period_type": "annual",
+        "definition": "attributable_net_income",
+        "source_id": "cninfo:gssh0600519:1219506510",
+        "evidence_label": "fact_source_reported",
+        "basis": "annual_as_presented"
+      },
+      "comparison_status": "comparable",
+      "change": {
+        "value": "11494074870.87",
+        "unit": "CNY",
+        "formula": "current - previous",
+        "source_ids": [
+          "cninfo:gssh0600519:1222993920"
+        ],
+        "evidence_label": "derived_calculation"
+      },
+      "growth_pct": {
+        "value": "15.3799661016256383186950928443156484275178402705313547151052",
+        "unit": "percent",
+        "formula": "(current - previous) / previous * 100",
+        "source_ids": [
+          "cninfo:gssh0600519:1222993920"
+        ],
+        "evidence_label": "derived_calculation"
+      },
+      "growth_reason": null
+    },
+    {
+      "metric": "adjusted_attributable_net_income",
+      "current": {
+        "value": "86240905977.42",
+        "source_value": "86240905977.42",
+        "source_unit": "元",
+        "currency": "CNY",
+        "period": "FY2024",
+        "period_type": "annual",
+        "definition": "adjusted_attributable_net_income",
+        "source_id": "cninfo:gssh0600519:1222993920",
+        "evidence_label": "fact_source_reported",
+        "basis": "annual_as_presented"
+      },
+      "previous": {
+        "value": "74752564425.52",
+        "source_value": "74752564425.52",
+        "source_unit": "元",
+        "currency": "CNY",
+        "period": "FY2023",
+        "period_type": "annual",
+        "definition": "adjusted_attributable_net_income",
+        "source_id": "cninfo:gssh0600519:1222993920",
+        "evidence_label": "fact_source_reported",
+        "basis": "annual_as_presented"
+      },
+      "original_previous": {
+        "value": "74752564425.52",
+        "source_value": "74752564425.52",
+        "source_unit": "元",
+        "currency": "CNY",
+        "period": "FY2023",
+        "period_type": "annual",
+        "definition": "adjusted_attributable_net_income",
+        "source_id": "cninfo:gssh0600519:1219506510",
+        "evidence_label": "fact_source_reported",
+        "basis": "annual_as_presented"
+      },
+      "comparison_status": "comparable",
+      "change": {
+        "value": "11488341551.90",
+        "unit": "CNY",
+        "formula": "current - previous",
+        "source_ids": [
+          "cninfo:gssh0600519:1222993920"
+        ],
+        "evidence_label": "derived_calculation"
+      },
+      "growth_pct": {
+        "value": "15.3684915563618590117778669546141862568429286785159233965260",
+        "unit": "percent",
+        "formula": "(current - previous) / previous * 100",
+        "source_ids": [
+          "cninfo:gssh0600519:1222993920"
+        ],
+        "evidence_label": "derived_calculation"
+      },
+      "growth_reason": null
+    }
+  ],
+  "checks": [
+    {
+      "code": "source_verified",
+      "status": "passed",
+      "metric": null,
+      "source_ids": [
+        "cninfo:gssh0600519:1222993920"
+      ]
+    },
+    {
+      "code": "source_verified",
+      "status": "passed",
+      "metric": null,
+      "source_ids": [
+        "cninfo:gssh0600519:1219506510"
+      ]
+    },
+    {
+      "code": "comparative_tieout",
+      "status": "passed",
+      "metric": "revenue",
+      "source_ids": [
+        "cninfo:gssh0600519:1222993920",
+        "cninfo:gssh0600519:1219506510"
+      ]
+    },
+    {
+      "code": "growth_calculated",
+      "status": "passed",
+      "metric": "revenue",
+      "source_ids": [
+        "cninfo:gssh0600519:1222993920",
+        "cninfo:gssh0600519:1222993920"
+      ]
+    },
+    {
+      "code": "comparative_tieout",
+      "status": "passed",
+      "metric": "attributable_net_income",
+      "source_ids": [
+        "cninfo:gssh0600519:1222993920",
+        "cninfo:gssh0600519:1219506510"
+      ]
+    },
+    {
+      "code": "growth_calculated",
+      "status": "passed",
+      "metric": "attributable_net_income",
+      "source_ids": [
+        "cninfo:gssh0600519:1222993920",
+        "cninfo:gssh0600519:1222993920"
+      ]
+    },
+    {
+      "code": "comparative_tieout",
+      "status": "passed",
+      "metric": "adjusted_attributable_net_income",
+      "source_ids": [
+        "cninfo:gssh0600519:1222993920",
+        "cninfo:gssh0600519:1219506510"
+      ]
+    },
+    {
+      "code": "growth_calculated",
+      "status": "passed",
+      "metric": "adjusted_attributable_net_income",
+      "source_ids": [
+        "cninfo:gssh0600519:1222993920",
+        "cninfo:gssh0600519:1222993920"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "source_id": "cninfo:gssh0600519:1222993920",
+      "title": "贵州茅台2024年年度报告",
+      "published": "2025-04-03",
+      "sha256": "5299f4940e2ce4e91084b73dc457d558b9d335fa76fbfee6227e4254eb7f4a30",
+      "pdf_page": 5,
+      "source_url": "https://static.cninfo.com.cn/finalpage/2025-04-03/1222993920.PDF",
+      "report_fiscal_period": "FY2024",
+      "retrieved_at": "2026-12-04T16:13:13.112581+00:00",
+      "evidence_label": "fact_source_reported"
+    },
+    {
+      "source_id": "cninfo:gssh0600519:1219506510",
+      "title": "贵州茅台2023年年度报告",
+      "published": "2024-04-03",
+      "sha256": "2125ff97a452ea79b0d784e2432f7d224b6aecc330b644b593477d69e22f4ed1",
+      "pdf_page": 5,
+      "source_url": "https://static.cninfo.com.cn/finalpage/2024-04-03/1219506510.PDF",
+      "report_fiscal_period": "FY2023",
+      "retrieved_at": "2026-12-04T16:13:13.339934+00:00",
+      "evidence_label": "fact_source_reported"
+    }
+  ],
+  "limitations": [
+    "bounded_annual_metrics",
+    "no_causal_evidence",
+    "no_market_consensus",
+    "no_transcript"
+  ],
+  "questions": [
+    "check_growth_drivers",
+    "check_profit_quality",
+    "check_comparability_disclosures"
+  ]
+}

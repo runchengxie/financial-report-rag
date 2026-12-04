@@ -33,6 +33,7 @@ const canonical = new URL(pathFor(locale, pagePath), Astro.site);
           <span>{t(locale, 'site.name')}<small>{t(locale, 'brand.caption')}</small></span>
         </a>
         <nav aria-label={t(locale, 'nav.menu')}>
+          <a href={`${home}#annual-brief`}>{t(locale, 'nav.annual')}</a>
           <a href={`${home}#agent-experiments`}>{t(locale, 'nav.agents')}</a>
           <a href={`${home}#method`}>{t(locale, 'nav.method')}</a>
           <a href={`${home}#evaluation`}>{t(locale, 'nav.evaluation')}</a>

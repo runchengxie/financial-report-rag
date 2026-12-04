@@ -1,0 +1,20 @@
+---
+import AnnualBriefRecord from './AnnualBriefRecord.astro';
+import { annualText } from '../lib/annual-i18n';
+import type { AnnualBrief } from '../lib/annual-brief';
+import type { Locale } from '../lib/paths';
+import record from '../data/annual-brief-record.json';
+import cutoffRecord from '../data/annual-brief-cutoff-record.json';
+import comparabilityRecord from '../data/annual-brief-comparability-record.json';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = (key: Parameters<typeof annualText>[1]) => annualText(locale, key);
+---
+<section id="annual-brief" class="section wrap annual-section" data-annual-brief>
+  <div class="section-intro"><p class="eyebrow">{t('eyebrow')}</p><h2>{t('title')}</h2><p>{t('body')}</p></div>
+  <p class="annual-notice" data-annual-notice>{t('notice')}</p>
+  <AnnualBriefRecord record={record as AnnualBrief} locale={locale} id="maotai-2024" />
+  <details class="annual-cutoff-example"><summary>{t('cutoffExample')}</summary><p>{t('cutoffBody')}</p><AnnualBriefRecord record={cutoffRecord as AnnualBrief} locale={locale} id="maotai-cutoff" /></details>
+  <details class="annual-cutoff-example annual-comparability-example"><summary>{t('comparabilityExample')}</summary><p>{t('comparabilityBody')}</p><AnnualBriefRecord record={comparabilityRecord as AnnualBrief} locale={locale} id="catl-comparability" /></details>
+  <p class="annual-scope">{t('scope')}</p>
+</section>

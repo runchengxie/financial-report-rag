@@ -37,3 +37,5 @@ uv run streamlit run src/financial_report_rag/ui.py
 本地库与评测命令新增可选的[会话记忆](docs/memory.zh-CN.md)、[LangChain/LangGraph 双 Agent 核验](docs/agent-collaboration.zh-CN.md)和 [AutoGen 对照](docs/autogen.zh-CN.md)。默认仍采用确定性引擎，工程测试与真实模型测量分别报告；静态展示站回放经过筛选的记忆与 Agent 核验记录，实际执行仍在本地库和应用中完成。
 
 [实测结果与限制](docs/agent-experiments-2026-12-03.zh-CN.md)。
+
+新增[年度财报对比简报](docs/annual-brief.zh-CN.md)：区分披露与计算，核对原披露数和上年比较数，按指标判断可比性，并导出中英文 HTML/JSON。网站回放茅台、截止日拒答与宁德时代差异记录。

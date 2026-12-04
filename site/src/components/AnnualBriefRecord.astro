@@ -1,0 +1,45 @@
+---
+import { annualBriefView, type AnnualBrief } from '../lib/annual-brief';
+import { annualText } from '../lib/annual-i18n';
+import type { Locale } from '../lib/paths';
+interface Props { record: AnnualBrief; locale: Locale; id: string }
+const { record, locale, id } = Astro.props;
+const view = annualBriefView(record, locale);
+const t = (key: Parameters<typeof annualText>[1]) => annualText(locale, key);
+---
+<article class="annual-record" data-annual-record={id} data-status={view.status}>
+  <header class="annual-record-header">
+    <div><p class="record-label">{view.stockCode} · {view.previousPeriod} → {view.currentPeriod}</p><h3>{view.company}</h3></div>
+    <p class:list={['annual-readiness', { 'is-blocked': view.status === 'blocked' }]} data-annual-readiness>{view.readiness}</p>
+  </header>
+  <dl class="annual-cutoff"><dt>{t('cutoff')}</dt><dd><time datetime={view.cutoff}>{view.cutoff}</time></dd></dl>
+  {view.failure && <p class="annual-open-issue">{view.failure}</p>}
+  {view.rows.length > 0 && <p class="annual-basis">{t('source_basis')}</p>}
+  <div class="annual-metrics">
+    {view.rows.map(row => <section class="annual-metric" data-annual-metric={row.metric} data-comparison={row.comparisonStatus}>
+      <div class="annual-row-heading"><h4>{row.label}</h4><span>{row.comparison}</span></div>
+      <dl class="annual-values">
+        <div><dt>{t('current')} · {view.currentPeriod}<small>{t('fact')}</small></dt><dd data-annual-current>{row.current}<span>CNY</span></dd></div>
+        <div><dt>{t('previous')} · {view.previousPeriod}<small>{t('fact')}</small></dt><dd data-annual-previous>{row.previous}<span>CNY</span></dd></div>
+        <div class="annual-derived"><dt>{t('growth')}<small>{t('derived')} · {t('rounded')}</small></dt><dd data-annual-growth>{row.growth}</dd></div>
+      </dl>
+      {row.reason && <p class="annual-open-issue">{row.reason}</p>}
+      <details class="annual-row-details">
+        <summary>{t('details')}</summary>
+        <dl class="annual-detail-list"><dt>{t('original')} · {view.previousPeriod}</dt><dd>{row.original} CNY</dd><dt>{t('change')} · {t('derived')}</dt><dd>{row.change} CNY</dd><dt>{t('exactGrowth')}</dt><dd>{row.exactGrowth}</dd></dl>
+        {row.formula && <p class="annual-formula"><code>{row.formula}</code></p>}
+        {row.changeFormula && <p class="annual-formula"><code>{row.changeFormula}</code></p>}
+        <ul class="annual-facts">{row.facts.map(fact => <li><strong>{fact.period} · {fact.sourceAmount}</strong><span>{fact.basis}</span><span>{t('source')}: {fact.sourceId}</span></li>)}</ul>
+      </details>
+    </section>)}
+  </div>
+  {view.rows.some(row => row.comparisonStatus === 'comparable') && <p class="annual-comparison-note">{t('comparisonNote')}</p>}
+  <details class="annual-checks"><summary>{t('checks')}</summary>
+    {view.checks.length ? <ul>{view.checks.map(check => <li data-check-status={check.status}><strong>{check.result}</strong><span>{check.label}{check.metric ? ` · ${check.metric}` : ''}</span></li>)}</ul> : <p>{t('noChecks')}</p>}
+  </details>
+  {view.sources.length > 0 && <details class="annual-sources"><summary>{t('sources')}</summary><ul>{view.sources.map(source => <li>
+    <h4>{source.url ? <a href={source.url} target="_blank" rel="noopener noreferrer">{source.title} ↗</a> : source.title}</h4>
+    <dl class="annual-detail-list"><dt>{t('publication')}</dt><dd><time datetime={source.published}>{source.published}</time></dd><dt>{t('reportPeriod')}</dt><dd>{source.period}</dd><dt>{t('page')}</dt><dd>{source.page}</dd><dt>{t('retrieved')}</dt><dd>{source.retrievedAt}</dd><dt>{t('source')}</dt><dd>{source.id}</dd><dt>{t('hash')}</dt><dd>{source.hash}</dd></dl>
+  </li>)}</ul></details>}
+  <div class="annual-next-grid"><aside><h4>{t('limits')}</h4><ul>{view.limitations.map(item => <li>{item}</li>)}</ul></aside><aside><h4>{t('questions')}</h4><ul>{view.questions.map(item => <li>{item}</li>)}</ul></aside></div>
+</article>

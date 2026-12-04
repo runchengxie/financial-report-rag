@@ -2,6 +2,7 @@
 import EvidenceReplay from './EvidenceReplay.astro';
 import AgentShowcase from './AgentShowcase.astro';
 import AgentComparison from './AgentComparison.astro';
+import AnnualBrief from './AnnualBrief.astro';
 import { t } from '../lib/i18n';
 import { pathFor, type Locale } from '../lib/paths';
 interface Props { locale: Locale }
@@ -49,6 +50,8 @@ const retrieval = [
     <p><a class="text-link" href="https://github.com/runchengxie/financial-report-rag/releases/tag/demo-20261202">{t(locale, 'replay.recording')} ↗</a></p>
     <EvidenceReplay locale={locale} />
   </section>
+
+  <AnnualBrief locale={locale} />
 
   <AgentShowcase locale={locale} />
 

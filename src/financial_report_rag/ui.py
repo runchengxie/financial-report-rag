@@ -21,7 +21,10 @@ def main():
     locale = get_locale(st.session_state)
     st.title(t("app.title"))
     st.warning(t("app.warning"))
-    synthetic, reports, question_tab, remote = st.tabs([t("tabs.synthetic"), t("tabs.reports"), t("tabs.question"), t("tabs.remote")])
+    synthetic, reports, question_tab, brief_tab, remote = st.tabs([
+        t("tabs.synthetic"), t("tabs.reports"), t("tabs.question"),
+        t("tabs.brief"), t("tabs.remote"),
+    ])
     with synthetic:
         st.warning(t("synthetic.warning"))
         st.caption(t("synthetic.caption"))
@@ -101,6 +104,10 @@ def main():
             details(st, st.session_state["fact_result"])
     with question_tab:
         render_question(st)
+    with brief_tab:
+        from financial_report_rag.brief_ui import render_annual_brief_ui
+
+        render_annual_brief_ui(st)
     with remote:
         st.warning(t("remote.warning"))
         st.caption(t("remote.caption"))
