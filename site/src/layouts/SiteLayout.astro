@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import ThemeInit from '../components/ThemeInit.astro';
 import { pathFor, type Locale } from '../lib/paths';
 import { t } from '../lib/i18n';
 interface Props { locale: Locale; title?: string; pagePath?: string; description?: string }
@@ -15,6 +16,7 @@ const canonical = new URL(pathFor(locale, pagePath), Astro.site);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <meta name="theme-color" content="#f4f6f8" />
+    <ThemeInit />
     <title>{title ? `${title} · ${t(locale, 'site.name')}` : t(locale, 'site.name')}</title>
     <link rel="canonical" href={canonical} />
     <link rel="alternate" hreflang="en" href={new URL(pathFor('en', pagePath), Astro.site)} />
@@ -39,7 +41,12 @@ const canonical = new URL(pathFor(locale, pagePath), Astro.site);
           <a href={`${home}#evaluation`}>{t(locale, 'nav.evaluation')}</a>
           <a class:list={{ current: pagePath.startsWith('docs') }} href={pathFor(locale, 'docs')}>{t(locale, 'nav.docs')}</a>
         </nav>
+        <div class="header-actions">
+          <label class="theme-control" data-theme-control hidden><span class="sr-only">{t(locale, 'theme.label')}</span><select data-theme-select>
+            <option value="system">{t(locale, 'theme.system')}</option><option value="light">{t(locale, 'theme.light')}</option><option value="dark">{t(locale, 'theme.dark')}</option>
+          </select></label>
         <a class="language-switch" data-language-switch href={pathFor(otherLocale, pagePath)} lang={otherLocale} hreflang={otherLocale}>{locale === 'en' ? '中文' : 'EN'}<span class="sr-only"> · {t(locale, 'nav.language')}</span></a>
+        </div>
       </div>
     </header>
     <main id="main"><slot /></main>

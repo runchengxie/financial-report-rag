@@ -14,6 +14,6 @@ export default defineConfig({
   output: 'static',
   outDir: output,
   cacheDir: cache,
-  markdown: { processor: unified({ shikiConfig: { theme: 'github-light' }, remarkPlugins: [[remarkLinks, { base }]] }) },
+  markdown: { shikiConfig: { themes: { light: 'github-light', dark: 'github-dark' } }, processor: unified({ remarkPlugins: [[remarkLinks, { base }]] }) },
   vite: { server: { fs: { allow: ['..'] } } },
 });

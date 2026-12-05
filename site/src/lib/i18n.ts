@@ -1,6 +1,11 @@
 import type { Locale } from './paths';
 
 const en = {
+  "theme.label": "Appearance",
+  "theme.system": "System",
+  "theme.light": "Light",
+  "theme.dark": "Dark",
+
   "memory.firstTurn": "Turn 1 · Initial question",
   "memory.followupTurn": "Turn 2 · Follow-up and result",
   "memory.savedContext": "Saved intent after this turn",
@@ -174,6 +179,11 @@ const en = {
 };
 
 const zh: Record<keyof typeof en, string> = {
+  "theme.label": "外观",
+  "theme.system": "跟随系统",
+  "theme.light": "浅色",
+  "theme.dark": "深色",
+
   "memory.firstTurn": "第 1 轮 · 首轮提问",
   "memory.followupTurn": "第 2 轮 · 追问与结果",
   "memory.savedContext": "本轮结束后保存的意图",

@@ -1,0 +1,7 @@
+# Site appearance preferences
+
+Add a localized native appearance selector in the shared navigation with System, Light and Dark. Default to the operating-system preference. Persist explicit choices with a project-namespaced localStorage key and preserve the preference across routes and languages. System mode follows live OS changes; explicit modes stay fixed. Handle invalid or unavailable storage gracefully and synchronize changes between tabs. Set the effective theme in the head before body rendering to avoid a light flash. Without JavaScript, CSS follows the operating system and hides the inactive selector.
+
+Use semantic color tokens for page surfaces, text, borders, controls and status annotations. Preserve the restrained blue research-workspace appearance. Audit all fixed colors, including source excerpts, warning/refusal panels, isolation badges, focused controls and code examples. Use paired Shiki themes for documentation syntax. Update browser chrome theme-color with the resolved theme. Keep existing routes, source data, financial logic and dependencies unchanged.
+
+Verify first-load system behavior, explicit selection, reload, deep docs and locale navigation, system changes, storage failures, invalid values and cross-tab events. Exercise interactive refusal and memory views in dark mode. Inspect English and Chinese, desktop and 320px pages, code blocks and text contrast. Run required repository/site gates and independent review, then integrate and verify deployment under standing authorization.

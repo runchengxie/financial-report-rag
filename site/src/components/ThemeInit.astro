@@ -1,0 +1,32 @@
+<script is:inline>
+  (() => {
+    const key = 'financial-report-rag.theme';
+    const valid = value => ['system', 'light', 'dark'].includes(value) ? value : 'system';
+    let preference = 'system';
+    try { preference = valid(localStorage.getItem(key)); } catch {}
+    const system = matchMedia('(prefers-color-scheme: dark)');
+    const apply = () => {
+      const theme = preference === 'system' ? (system.matches ? 'dark' : 'light') : preference;
+      document.documentElement.dataset.theme = theme;
+      document.documentElement.dataset.themePreference = preference;
+      document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#0f1722' : '#f4f6f8';
+      document.querySelectorAll('[data-theme-select]').forEach(select => { select.value = preference; });
+      document.querySelectorAll('[data-theme-control]').forEach(control => { control.hidden = false; });
+    };
+    apply();
+    document.addEventListener('DOMContentLoaded', apply, { once: true });
+    document.addEventListener('change', event => {
+      if (!(event.target instanceof HTMLSelectElement) || !event.target.matches('[data-theme-select]')) return;
+      preference = valid(event.target.value);
+      try { localStorage.setItem(key, preference); } catch {}
+      apply();
+    });
+    system.addEventListener('change', () => { if (preference === 'system') apply(); });
+    window.addEventListener('storage', event => {
+      if (event.key !== key && event.key !== null) return;
+      try { if (event.storageArea !== localStorage) return; } catch { return; }
+      preference = valid(event.newValue);
+      apply();
+    });
+  })();
+</script>
