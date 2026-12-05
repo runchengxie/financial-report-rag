@@ -1,6 +1,26 @@
 import type { Locale } from './paths';
 
 const en = {
+  "memory.firstTurn": "Turn 1 · Initial question",
+  "memory.followupTurn": "Turn 2 · Follow-up and result",
+  "memory.savedContext": "Saved intent after this turn",
+  "memory.comparisonNotice": "Both recorded turns are shown. Compare the follow-up, field labels and answer for each scenario.",
+  "memory.state.initial": "Recorded",
+  "memory.state.retained": "Retained",
+  "memory.state.updated": "Updated",
+  "memory.state.cleared": "Cleared",
+  "memory.state.isolated": "Separate context",
+  "memory.state.pending": "Clarification required",
+  "memory.state.empty": "Empty",
+  "memory.explain.followup": "The second question retains the company, fiscal year and revenue metric, and changes the operation to YoY growth.",
+  "memory.explain.year_override": "The follow-up changes the fiscal year to FY2023 and retains the company and revenue metric.",
+  "memory.explain.company_override": "The follow-up changes the company to Midea and retains FY2024 and the revenue metric.",
+  "memory.explain.metric_override": "The follow-up selects attributable net income, retaining the company and fiscal year.",
+  "memory.explain.reset": "The second turn resets the active context. The response asks for the missing company, fiscal year and metric.",
+  "memory.explain.user_isolation": "User B starts with a separate context and receives a clarification request. User A’s recorded answer stays in the first turn.",
+  "memory.explain.ambiguous_profit": "The saved metric remains revenue. The new profit request requires clarification of the profit definition before answering.",
+  "memory.explain.cutoff_change": "The second turn moves the evidence cutoff to 2024-01-01. Evidence is rechecked and the recorded response refuses a numeric answer.",
+
   'workspace.index': 'RESEARCH INDEX', 'workspace.questions': 'Recorded questions', 'workspace.note': 'Recorded evidence. Run live analysis in the local application.',
   'site.name': 'Financial Evidence',
   'brand.caption': 'REPORT / EVIDENCE', 'scope.label': 'Current A-share scope',
@@ -154,6 +174,26 @@ const en = {
 };
 
 const zh: Record<keyof typeof en, string> = {
+  "memory.firstTurn": "第 1 轮 · 首轮提问",
+  "memory.followupTurn": "第 2 轮 · 追问与结果",
+  "memory.savedContext": "本轮结束后保存的意图",
+  "memory.comparisonNotice": "两轮记录同时展示。切换场景可直接对照追问、字段变化和回答结果。",
+  "memory.state.initial": "已记录",
+  "memory.state.retained": "沿用",
+  "memory.state.updated": "已修改",
+  "memory.state.cleared": "已清空",
+  "memory.state.isolated": "独立上下文",
+  "memory.state.pending": "口径待澄清",
+  "memory.state.empty": "未携带",
+  "memory.explain.followup": "第二轮沿用公司、财年和营业收入指标，改为计算同比。",
+  "memory.explain.year_override": "第二轮改查 2023 财年，沿用公司和营业收入指标。",
+  "memory.explain.company_override": "第二轮改查美的集团，沿用 2024 财年和营业收入指标。",
+  "memory.explain.metric_override": "第二轮改查归母净利润，沿用公司和财年。",
+  "memory.explain.reset": "第二轮重置当前上下文，回复要求补充公司、财年和指标。",
+  "memory.explain.user_isolation": "用户 B 使用独立上下文，回复要求补充信息。用户 A 的记录保留在第一轮。",
+  "memory.explain.ambiguous_profit": "已保存的指标仍为营业收入。本轮净利润口径待澄清，数值答案留空。",
+  "memory.explain.cutoff_change": "第二轮把证据截止日提前至 2024-01-01。系统重新核验证据，返回拒答，数值答案留空。",
+
   'workspace.index': '研究目录', 'workspace.questions': '问答记录', 'workspace.note': '网页展示已保存记录。实时分析在本地应用运行。',
   'nav.annual': '年度简报',
   'site.name': '财报证据',

@@ -363,3 +363,33 @@
     .annual-cutoff-example { padding: 14px 10px; }
   }
 }
+@layer components {
+  .memory-comparison-notice { padding: 16px 28px 0; font-size: 12px; margin-bottom: 0; }
+  .memory-case-intro { border-left: 3px solid var(--accent); padding: 0 0 0 14px; margin-bottom: 24px; }
+  .memory-case-intro h3 { font-size: 16px; margin-bottom: 6px; }
+  .memory-case-intro p { font-size: 13px; margin: 0; }
+  .memory-turns { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 22px; align-items: start; }
+  .memory-turn { min-width: 0; border: 1px solid var(--line); padding: 18px; }
+  .memory-turn-title { font-size: 13px; margin-bottom: 16px; }
+  .memory-turn .record-query { margin-bottom: 18px; padding: 12px; }
+  .memory-turn .record-question { font-size: 16px; }
+  .memory-turn .record-outcome { padding: 16px; }
+  .memory-turn .record-value { font-size: 17px; }
+  .memory-turn .record-status { margin-bottom: 12px; }
+  .memory-turn .citation-list { font-size: 10px; }
+  .memory-intent { margin-top: 22px; }
+  .memory-intent h5 { font-size: 12px; margin: 0 0 12px; }
+  .memory-context { display: block; }
+  .memory-field { display: grid; grid-template-columns: 65px minmax(0,1fr); gap: 10px; border-bottom: 1px solid var(--line); padding: 9px 0; font-size: 12px; }
+  .memory-field dd { display: flex; flex-wrap: wrap; gap: 5px 10px; justify-content: space-between; align-items: baseline; }
+  .memory-field-state { display: inline-block; font: 10px/1.8 var(--sans); padding: 1px 6px; color: var(--muted); background: var(--soft); }
+  .memory-field[data-state=updated] .memory-field-state { color: #174f91; background: #e8f1fd; }
+  .memory-field[data-state=cleared] .memory-field-state, .memory-field[data-state=pending] .memory-field-state { color: #805b30; background: #f7f2e8; }
+  .memory-field[data-state=isolated] .memory-field-state { color: #4b4b84; background: #eeeeF8; }
+  .memory-controls-state { font-size: 11px; grid-template-columns: 100px minmax(0,1fr); gap: 8px 10px; margin-top: 18px; }
+  .memory-controls-state .memory-field-state { margin-left: 6px; }
+  .memory-turn .record-provenance .session-state { grid-template-columns: minmax(0,1fr); gap: 4px; font-size: 11px; }
+  .memory-turn .record-provenance dd { margin-bottom: 8px; }
+  @media(max-width:1000px) { .memory-turns { grid-template-columns: minmax(0,1fr); } }
+  @media(max-width:760px) { .memory-comparison-notice { padding-inline: 18px; } .memory-turn { padding: 14px; } .memory-turns { gap: 16px; } .memory-field { grid-template-columns: 55px minmax(0,1fr); } .memory-controls-state { grid-template-columns: 80px minmax(0,1fr); } }
+}

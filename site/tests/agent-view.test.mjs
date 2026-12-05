@@ -16,3 +16,24 @@ test('recorded display rejects malformed numbers and fixes dates to UTC', () => 
   assert.match(formatRecordedDate('2025-04-03', 'zh-CN'), /2025/);
   assert.throws(() => formatRecordedDate('2025-02-31', 'en'));
 });
+
+test('memory annotations distinguish retained, updated and cleared recorded context', async () => {
+  const { memoryFieldState } = await import('../src/lib/agent-view.ts');
+  const { recordedMemoryCases } = await import('../src/lib/agent-records.ts');
+  const scenario = category => recordedMemoryCases.find(item => item.category === category);
+  for (const [category, field, expected] of [
+    ['followup', 'company', 'retained'], ['followup', 'operation', 'updated'],
+    ['year_override', 'year', 'updated'], ['company_override', 'company', 'updated'],
+    ['metric_override', 'metric', 'updated'], ['ambiguous_profit', 'metric', 'pending'],
+    ['cutoff_change', 'operation', 'updated'],
+  ]) {
+    const [previous, current] = scenario(category).turns;
+    assert.equal(memoryFieldState(previous, current, field), expected, `${category}/${field}`);
+  }
+  for (const category of ['reset', 'user_isolation']) {
+    const [previous, current] = scenario(category).turns;
+    for (const field of ['company', 'year', 'metric', 'operation']) {
+      assert.equal(memoryFieldState(previous, current, field), category === 'user_isolation' ? 'isolated' : 'cleared');
+    }
+  }
+});

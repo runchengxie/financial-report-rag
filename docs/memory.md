@@ -7,6 +7,8 @@ existing deterministic answer engine. Every accepted turn calls that engine
 again with the current caller cutoff and evidence arguments. Checkpoints retain intent slots.
 The engine revalidates evidence and recomputes answers for each accepted turn.
 
+The public memory replay displays both recorded turns together. Select a scenario to compare its follow-up question and answer immediately. Labels distinguish retained, updated and cleared intent fields. User B uses a separate context. An ambiguous profit request keeps the last saved metric visible with a clarification label and leaves its answer empty. The evidence-cutoff scenario shows the changed date and recorded refusal. Desktop screens show the turns side by side, and narrow screens stack them in order.
+
 ```python
 from financial_report_rag.memory import MemoryAssistant
 

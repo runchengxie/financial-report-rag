@@ -59,25 +59,24 @@ test('PoC and blind-run handoff pages switch language and remain readable', asyn
   }
 });
 
-test('recorded memory follows turns, resets context and revalidates cutoff', async ({ page }) => {
+test('recorded memory immediately shows both turns, resets context and revalidates cutoff', async ({ page }) => {
   await page.goto(base);
   await expect(page.locator('[data-agent-showcase]')).toBeVisible();
   await expect(page.locator('[data-agent-notice]')).toContainText(/static|recorded/i);
   const panel = page.locator('[data-memory-panel="memory-01"]');
-  await page.locator('[data-memory-next]').click();
+  await expect(panel.locator('[data-memory-turn="0"]')).toBeVisible();
+  await expect(panel.locator('[data-memory-turn="1"]')).toBeVisible();
+  await expect(page.locator('[data-memory-next]')).toHaveCount(0);
   await expect(panel.locator('[data-memory-turn="1"] [data-memory-operation]')).toHaveText('YoY growth');
   await expect(panel.locator('[data-memory-turn="1"] [data-memory-value]')).toContainText('15.71195129479080718889266824');
   await page.locator('[data-memory-case="memory-03"]').click();
-  await page.locator('[data-memory-next]').click();
   await expect(page.locator('[data-memory-panel="memory-03"] [data-memory-turn="1"] [data-memory-company]')).toHaveText('美的集团');
   await page.locator('[data-memory-case="memory-06"]').click();
-  await page.locator('[data-memory-next]').click();
   const reset = page.locator('[data-memory-panel="memory-06"] [data-memory-turn="1"]');
   await expect(reset).toHaveAttribute('data-status', 'clarify');
   await expect(reset.locator('[data-memory-company]')).toHaveText('No remembered value');
   await expect(reset.locator('[data-memory-value]')).toBeEmpty();
   await page.locator('[data-memory-case="memory-08"]').click();
-  await page.locator('[data-memory-next]').click();
   const cutoff = page.locator('[data-memory-panel="memory-08"] [data-memory-turn="1"]');
   await expect(cutoff).toHaveAttribute('data-status', 'refused');
   await expect(cutoff.locator('[data-memory-cutoff]')).toHaveAttribute('datetime', '2024-01-01');
@@ -119,16 +118,11 @@ test('Chinese replay supports keyboard tabs, user isolation and narrow screens',
   await page.locator('[data-memory-case="memory-09"]').click();
   const identity = page.locator('[data-memory-panel="memory-09"]');
   await expect(identity.locator('[data-memory-turn="0"] [data-memory-user]')).toHaveText('用户 A');
-  await page.locator('[data-memory-next]').click();
   const second = identity.locator('[data-memory-turn="1"]');
   await expect(second.locator('[data-memory-user]')).toContainText('用户 B');
   await expect(second.locator('[data-memory-company]')).toHaveText('未携带');
   await expect(second.locator('[data-memory-value]')).toBeEmpty();
-  await expect(page.locator('[data-memory-next]')).toBeDisabled();
-  await page.locator('[data-memory-previous]').click();
-  await expect(page.locator('[data-memory-previous]')).toBeDisabled();
   await page.locator('[data-memory-case="memory-07"]').click();
-  await page.locator('[data-memory-next]').click();
   await expect(page.locator('[data-memory-panel="memory-07"] [data-memory-turn="1"]')).toHaveAttribute('data-status', 'clarify');
   await page.locator('[data-agent-showcase]').screenshot({ path: testInfo.outputPath('memory-zh-narrow.png') });
   const tab = page.locator('[data-experiment-tab="memory"]');
@@ -143,4 +137,44 @@ test('Chinese replay supports keyboard tabs, user isolation and narrow screens',
   await table.evaluate(element => { element.scrollLeft = element.scrollWidth; });
   await expect(page.locator('[data-comparison-row="autogen"]')).toContainText('18,813');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth+1)).toBe(true);
+});
+
+
+test('all eight memory scenarios expose their change without advancing a step', async ({ page }, testInfo) => {
+  await page.goto(base + 'zh-CN/#agent-experiments');
+  const cases = [
+    ['memory-01', 'operation', 'updated', '同比呢'],
+    ['memory-02', 'year', 'updated', '2023财年呢'],
+    ['memory-03', 'company', 'updated', '美的呢'],
+    ['memory-04', 'metric', 'updated', '归母净利润呢'],
+    ['memory-06', 'company', 'cleared', '同比呢'],
+    ['memory-09', 'company', 'isolated', '同比呢'],
+    ['memory-07', 'metric', 'pending', '净利润呢'],
+    ['memory-08', 'operation', 'updated', '同比呢'],
+  ];
+  const explanations = new Set<string>();
+  for (const [id, field, state, question] of cases) {
+    const button = page.locator(`[data-memory-case="${id}"]`);
+    await button.focus();
+    await page.keyboard.press('Enter');
+    await expect(button).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('[data-memory-panel]:visible')).toHaveCount(1);
+    const panel = page.locator(`[data-memory-panel="${id}"]`);
+    await expect(panel.locator('[data-memory-turn="0"]')).toBeVisible();
+    await expect(panel.locator('[data-memory-turn="0"] [data-memory-value]')).toContainText('170,899,152,276.34');
+    const followup = panel.locator('[data-memory-turn="1"]');
+    await expect(followup).toBeVisible();
+    await expect(followup.locator('.record-question')).toHaveText(question);
+    await expect(followup.locator(`[data-memory-field="${field}"]`)).toHaveAttribute('data-state', state);
+    await expect(followup.locator(`[data-memory-field="${field}"] .memory-field-state`)).toBeVisible();
+    if (['memory-06', 'memory-09', 'memory-07', 'memory-08'].includes(id)) {
+      await expect(followup.locator('[data-memory-value]')).toBeEmpty();
+    }
+    if (id === 'memory-08') await expect(followup.locator('[data-memory-cutoff-changed]')).toBeVisible();
+    explanations.add((await panel.locator('[data-memory-explanation]').textContent())!);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+  }
+  expect(explanations.size).toBe(8);
+  await page.locator('[data-memory-case="memory-03"]').click();
+  await page.locator('[data-memory-panel="memory-03"]').screenshot({ path: testInfo.outputPath('memory-company-comparison.png') });
 });

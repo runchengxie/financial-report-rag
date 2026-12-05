@@ -1,0 +1,59 @@
+---
+import type { RecordedMemoryCase } from '../lib/agent-records';
+import { formatRecordedDate, formatRecordedDecimal, memoryFieldState, type MemoryField } from '../lib/agent-view';
+import { t, type MessageKey } from '../lib/i18n';
+import type { Locale } from '../lib/paths';
+interface Props { item: RecordedMemoryCase; locale: Locale; hidden: boolean }
+const { item, locale, hidden } = Astro.props;
+const copy = (key: string) => t(locale, key as MessageKey);
+const fields: MemoryField[] = ['company', 'year', 'metric', 'operation'];
+const value = (field: MemoryField, raw: string | number | undefined) => raw === undefined
+  ? t(locale, 'record.empty')
+  : field === 'year' ? `FY${raw}`
+  : field === 'metric' || field === 'operation' ? copy(`record.${field}.${raw}`) : String(raw);
+const count = (n: number) => new Intl.NumberFormat(locale).format(n);
+---
+<article class="record-panel memory-comparison" data-memory-panel={item.id} hidden={hidden}>
+  <header class="memory-case-intro"><h3>{copy(`memory.case.${item.category}`)}</h3><p data-memory-explanation>{copy(`memory.explain.${item.category}`)}</p></header>
+  <div class="memory-turns">
+    {item.turns.map((turn, index) => {
+      const previous = item.turns[index - 1];
+      return <section class="memory-turn" data-memory-turn={index} data-status={turn.status} aria-labelledby={`${item.id}-turn-${index}`}>
+        <h4 id={`${item.id}-turn-${index}`} class="memory-turn-title">{t(locale, index === 0 ? 'memory.firstTurn' : 'memory.followupTurn')}</h4>
+        <div class="record-query"><p class="record-label">{t(locale, 'record.query')}</p><p class="record-question" lang="zh-CN">{turn.question}</p></div>
+        <div class="record-outcome">
+          <p class="record-status">{copy(`record.status.${turn.status}`)}</p>
+          <p class="record-label">{t(locale, 'record.answer')}</p>
+          <p class="record-value" data-memory-value>{turn.numeric.value === undefined ? '' : `${formatRecordedDecimal(turn.numeric.value, locale)} ${turn.numeric.unit === 'percent' ? '%' : turn.numeric.unit}`}</p>
+          {turn.status !== 'answered' && <p>{copy(`record.reason.${['missing_context', 'ambiguous_profit', 'evidence_unavailable'].includes(turn.code ?? '') ? turn.code : 'other'}`)}</p>}
+          {turn.citations.length > 0 && <ul class="citation-list">{turn.citations.map(c => <li>{c.fiscal_period} · {t(locale, 'record.page')} {count(c.pdf_page)} · <time datetime={c.published}>{formatRecordedDate(c.published, locale)}</time></li>)}</ul>}
+        </div>
+        <section class="memory-intent" aria-label={t(locale, 'memory.savedContext')}>
+          <h5>{t(locale, 'memory.savedContext')}</h5>
+          <dl class="session-state memory-context">
+            {fields.map(field => {
+              const state = memoryFieldState(previous, turn, field);
+              return <div class="memory-field" data-memory-field={field} data-state={state}>
+                <dt>{copy(`record.${field}`)}</dt>
+                <dd>
+                  <span data-memory-company={field === 'company' ? '' : undefined} data-memory-year={field === 'year' ? '' : undefined} data-memory-operation={field === 'operation' ? '' : undefined}>{value(field, turn.context[field])}</span>
+                  {index > 0 && <span class="memory-field-state">{copy(`memory.state.${state}`)}</span>}
+                </dd>
+              </div>;
+            })}
+          </dl>
+          <dl class="session-state memory-controls-state">
+            <dt>{t(locale, 'record.user')}</dt><dd data-memory-user>{t(locale, turn.newActor ? 'record.user.other' : 'record.user.original')}</dd>
+            <dt>{t(locale, 'record.cutoff')}</dt><dd><time data-memory-cutoff datetime={turn.cutoff}>{formatRecordedDate(turn.cutoff, locale)}</time>{previous && turn.cutoff !== previous.cutoff && <span class="memory-field-state" data-memory-cutoff-changed>{t(locale, 'memory.state.updated')}</span>}</dd>
+            <dt>{t(locale, 'record.reset')}</dt><dd>{t(locale, turn.reset ? 'record.yes' : 'record.no')}</dd>
+          </dl>
+        </section>
+        <details class="record-provenance"><summary>{t(locale, 'record.provenance')}</summary><dl class="session-state">
+          <dt>{t(locale, 'record.case')}</dt><dd><code>{item.id}</code></dd>
+          <dt>{t(locale, 'record.revision')}</dt><dd><code>{item.sourceRevision}</code></dd>
+          {turn.citations.map(c => <><dt>{t(locale, 'record.source')}</dt><dd><code>{c.source_identity}</code></dd><dt>{t(locale, 'record.period')}</dt><dd>{c.fiscal_period}</dd><dt>{t(locale, 'record.reportPeriod')}</dt><dd>{c.report_fiscal_period}</dd><dt>{t(locale, 'record.hash')}</dt><dd><code>{c.sha256}</code></dd></>)}
+        </dl></details>
+      </section>;
+    })}
+  </div>
+</article>
