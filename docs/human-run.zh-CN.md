@@ -15,7 +15,7 @@ uv run --locked python -m financial_report_rag.human_run \
   --corpus-root /absolute/path/acquired-cninfo
 ```
 
-三个路径都必须位于 Git 仓库之外。输出目录必须尚不存在，且与原始语料目录树分开。工具读取原始语料，把核验后的 PDF 和原始采集清单字节复制到任务目录，并在副本旁生成检索缓存。执行始终使用 `load_report(..., acquire=False)`，读取本地报告，保持进程环境变量原值。规则执行使用已安装的应用依赖。程序接口为 `financial_report_rag.human_run` 中的 `run(input_path, output_dir, corpus_root)`。
+三个路径都必须位于 Git 仓库之外。输出目录必须尚不存在，且与原始语料目录树分开。工具读取原始语料，把核验后的 PDF 和原始采集清单字节复制到任务目录，并在副本旁生成检索缓存。执行始终使用 `load_report(..., acquire=False)`，读取本地报告，保持进程环境变量原值。规则执行使用已安装的应用依赖，全程使用本地报告和规则，无需模型权重或网络下载。程序接口为 `financial_report_rag.human_run` 中的 `run(input_path, output_dir, corpus_root)`。
 
 命令行显示完成提示或通用错误类型。本地产物含问题及来源路径，请妥善保管任务目录，只交付约定的文件。
 
@@ -28,9 +28,9 @@ uv run --locked python -m financial_report_rag.human_run \
 ## 产物与映射
 
 - `input.json` 保存原始输入的完整字节，由 `input_sha256` 绑定。
-- `raw/000001.json` 等 保存每题完成后独占写入的原始记录，含 ID、解析计划及完整应用输出。后续失败会保留前面已完成的记录。
+- `raw/000001.json` 等保存每题完成后独占写入的原始记录，含 ID、解析计划及完整应用输出。后续失败会保留前面已完成的记录。
 - `raw.json` 保存全部问题完成后的汇总原始结果。
-- `answers.json` 保存`human-evaluation-answers-v1` 格式，保留冻结绑定值和题目 ID，可直接交给独立评分命令。
+- `answers.json` 保存 `human-evaluation-answers-v1` 格式，保留冻结绑定值和题目 ID，可直接交给独立评分命令。
 - `run.json` 保存完成或失败状态、规划器、输入输出摘要、Python 模块内容版本及各模块摘要、存在时的 `pyproject.toml` 和 `uv.lock` 摘要、Python 和已安装依赖版本、选中的固定报告配置以及核验过的来源和清单摘要。模块内容版本标识源码字节，包含本地修改。对应 Git 提交号另行记录。
 - `corpus/` 保存核验后的任务报告副本及衍生检索缓存。
 

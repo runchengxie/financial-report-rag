@@ -14,9 +14,13 @@ const serialized = JSON.stringify(cases).replace(/</g, '\\u003c').replace(/>/g, 
     {cases.map(item => <button type="button" data-replay-case={item.id} aria-pressed={item.id === initial.id ? 'true' : 'false'}>{copy[item.id]}</button>)}
   </div>
   <div class="replay-result" data-replay-result data-status={initial.status}>
+    <div class="replay-answer-panel">
     <p role="status" aria-live="polite" aria-atomic="true" data-replay-status>{initial.statusLabel}</p>
     <h3 data-replay-answer-label>{copy.answer}</h3>
     <p data-replay-answer>{initial.answer}</p>
+    <p data-replay-basis><span>{copy.basisLabel} · </span><span data-replay-basis-value>{initial.basis}</span></p>
+    </div>
+    <div class="replay-source-panel"><h3>{copy.evidence}</h3>
     <dl class="evidence-meta">
       <dt>{copy.company}</dt><dd data-field="company">{initial.source.company}</dd>
       <dt>{copy.period}</dt><dd data-field="fiscalPeriod">{initial.source.fiscalPeriod}</dd>
@@ -31,8 +35,8 @@ const serialized = JSON.stringify(cases).replace(/</g, '\\u003c').replace(/>/g, 
     <p data-replay-source-label>{initial.source.label}</p>
     <a data-replay-source href={initial.source.url}>{copy.open}</a>
     <p data-replay-excluded hidden>{copy.unavailable}</p>
-    <p data-replay-basis><span>{copy.basisLabel} · </span><span data-replay-basis-value>{initial.basis}</span></p>
     <div data-replay-quote><p>{copy.quote}</p><blockquote class="sourcequote">{initial.source.excerpt}</blockquote></div>
+    </div>
   </div>
   <script type="application/json" data-replay-data set:html={serialized} />
 </section>

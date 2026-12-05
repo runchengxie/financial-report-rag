@@ -4,8 +4,8 @@
 
 `MemoryAssistant` adds SQLite-backed LangGraph session checkpoints around the
 existing deterministic answer engine. Every accepted turn calls that engine
-again with the current caller cutoff and evidence arguments. Remembered slots
-are intent, never evidence or cached financial answers.
+again with the current caller cutoff and evidence arguments. Checkpoints retain intent slots.
+The engine revalidates evidence and recomputes answers for each accepted turn.
 
 ```python
 from financial_report_rag.memory import MemoryAssistant
@@ -20,7 +20,7 @@ assistant.ask('同比呢', user_id='alice', session_id='research',
 Company, fiscal year, metric and value/growth operation persist across instances.
 The exact user/session/market tuple identifies a thread. Authentication and
 selection of authorized user IDs remain the calling application's responsibility.
-Explicit slots replace remembered slots; complete queries establish a fresh
+Explicit slots replace remembered slots. Complete queries establish a fresh
 intent. Partial turns accept only a bounded sequence of company aliases,
 `FY2023`/`2023财年`, supported metric names, `同比`/`同比增长`/`同比增长率`,
 or `金额`, with optional terminal `呢`/`是多少` and question mark. Missing slots
@@ -33,10 +33,10 @@ the source engine. No model is needed for memory resolution.
 
 `reset=True` clears active remembered context before processing that turn.
 It does not erase historical SQLite checkpoints. The file contains private intent
-slots; provision its parent directory and permissions privately, retain it outside
+slots. Provision its parent directory and permissions privately, retain it outside
 Git under the project's data root, and apply an appropriate retention policy.
-No long-term preference store is added. Calls on one assistant instance serialize;
-applications must serialize separate instances/processes that share a database.
+No long-term preference store is added. Calls on one assistant instance serialize.
+Applications must serialize separate instances/processes that share a database.
 The wrapper returns the source result plus `memory.context` and `memory.reset`.
-Its injectable `answer_fn` supports offline engineering tests; those tests do not
-establish real-report accuracy or model quality.
+Its injectable `answer_fn` supports offline engineering tests. Real-report accuracy
+and model quality require separate evaluations with the corresponding data.

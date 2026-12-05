@@ -10,14 +10,14 @@ const sources = {
 const catalogs = {
   en: {
     dateNote: 'Publication dates use offline registry values curated in the pinned source profiles.',
-    title: 'Evidence replay', notice: 'Switch between recorded cases in this static browser replay. Run live questions in the local application.', cases: 'Replay cases',
+    evidence: 'Report evidence', title: 'Evidence replay', notice: 'Switch between recorded cases in this static browser replay. Run live questions in the local application.', cases: 'Replay cases',
     maotai: 'Moutai · FY2024 revenue', apple: 'Apple · FY2024 revenue', cutoff: 'Moutai · before publication', supported: 'Supported by the selected disclosure', refused: 'Refused · disclosure published after cutoff',
     answer: 'Revenue', company: 'Company', period: 'Fiscal period', published: 'Published', page: 'PDF page', currency: 'Currency', unit: 'Reported unit', source: 'Source identity', cutoffLabel: 'Evidence cutoff', basisLabel: 'Basis', basis: 'The replay quotes annual revenue directly in the selected report’s currency and unit.',
     refusal: 'The selected disclosure was published after the evidence cutoff. The replay refuses a numeric answer as of that date.', quote: 'Short source excerpt', disclosure: 'CNINFO disclosure host', mirror: 'Third-party mirror · AnnualReports', open: 'Open source PDF', unavailable: 'Excluded source · published after cutoff',
   },
   'zh-CN': {
     dateNote: '披露日期采用固定来源配置中的离线登记值。',
-    title: '证据回放', notice: '在浏览器切换已记录案例。实时问答在本地应用运行。', cases: '回放案例',
+    evidence: '报告证据', title: '证据回放', notice: '在浏览器切换已记录案例。实时问答在本地应用运行。', cases: '回放案例',
     maotai: '贵州茅台 · 2024 财年营收', apple: 'Apple · 2024 财年营收', cutoff: '贵州茅台 · 披露前截止', supported: '所选披露支持该结果', refused: '拒答 · 披露日晚于截止日',
     answer: '营业收入', company: '公司', period: '财务期间', published: '披露日期', page: 'PDF 页码', currency: '币种', unit: '披露单位', source: '来源标识', cutoffLabel: '证据截止日期', basisLabel: '依据', basis: '按所选报告的币种与单位直接引用年度营收。',
     refusal: '所选报告的披露日期晚于证据截止日期。回放拒绝提供截至该日的数值答案。', quote: '来源短摘录', disclosure: '巨潮资讯披露平台', mirror: '第三方镜像 · AnnualReports', open: '打开来源 PDF', unavailable: '已排除来源 · 披露晚于截止日期',

@@ -8,10 +8,12 @@ test('recorded annual brief separates facts, calculations, source dates and bloc
   await expect(section.locator('[data-annual-notice]')).toContainText('Recorded');
   const ready = section.locator('[data-annual-record="maotai-2024"]');
   await expect(ready.locator('[data-annual-readiness]')).toContainText('Comparison');
+  await expect(ready.getByRole('table')).toHaveCount(1);
+  await expect(ready.getByRole('columnheader')).toHaveCount(4);
   const revenue = ready.locator('[data-annual-metric="revenue"]');
   await expect(revenue.locator('[data-annual-current]')).toContainText('170,899,152,276.34');
-  await expect(revenue).toContainText('Reported fact');
-  await expect(revenue).toContainText('Calculated from reported facts');
+  await expect(ready.locator('thead')).toContainText('Reported fact');
+  await expect(ready.locator('thead')).toContainText('Calculated from reported facts');
   await revenue.locator('summary').click();
   await expect(revenue.locator('.annual-facts')).toBeVisible();
   await expect(revenue).toContainText('FY2023');
@@ -41,7 +43,12 @@ test('Chinese annual brief remains readable at 320px and native details work by 
   const ready = section.locator('[data-annual-record="maotai-2024"]');
   await expect(ready).toContainText('披露事实');
   await expect(ready).toContainText('根据披露事实计算');
-  await expect(ready).toContainText('不能独立解释');
+  await expect(ready).toContainText('解释收入或利润变化，需要经营讨论和相关披露');
+  const scroll = ready.getByRole('region');
+  await scroll.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(() => scroll.evaluate(element => element.scrollLeft)).toBeGreaterThan(0);
+  await scroll.evaluate(element => { element.scrollLeft = 0; });
   const details = ready.locator('.annual-row-details').first();
   await details.locator('summary').focus();
   await page.keyboard.press('Enter');

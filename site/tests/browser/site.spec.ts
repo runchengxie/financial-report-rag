@@ -10,7 +10,7 @@ test('English home, static replay, refusal and Chinese switching', async ({ page
   page.on('request', request => { if (!request.url().startsWith(previewOrigin)) remote.push(request.url()); });
   await page.goto(base);
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Financial evidence.');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Financial evidence workspace');
   await page.screenshot({ path: testInfo.outputPath('home-en.png'), fullPage: true });
   await expect(page.locator('[data-replay-notice]')).toContainText(/static|recorded/i);
   await page.locator('[data-replay-case="apple"]').click();
@@ -26,7 +26,7 @@ test('English home, static replay, refusal and Chinese switching', async ({ page
   await expect(page.locator('[data-replay-result]')).toHaveAttribute('data-status', 'supported');
   await page.locator('[data-language-switch]').click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('财报问答演示。');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('财报研究工作台');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
   await page.screenshot({ path: testInfo.outputPath('home-zh.png'), fullPage: true });
   expect(errors).toEqual([]);
@@ -44,7 +44,7 @@ test('deep documentation links stay under the project base and locale', async ({
   await page.screenshot({ path: testInfo.outputPath('docs-zh.png'), fullPage: true });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
   await overview.click();
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('财报问答演示。');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('财报研究工作台');
 });
 
 test('PoC and blind-run handoff pages switch language and remain readable', async ({ page }) => {

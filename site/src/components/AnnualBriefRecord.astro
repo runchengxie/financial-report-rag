@@ -15,24 +15,28 @@ const t = (key: Parameters<typeof annualText>[1]) => annualText(locale, key);
   <dl class="annual-cutoff"><dt>{t('cutoff')}</dt><dd><time datetime={view.cutoff}>{view.cutoff}</time></dd></dl>
   {view.failure && <p class="annual-open-issue">{view.failure}</p>}
   {view.rows.length > 0 && <p class="annual-basis">{t('source_basis')}</p>}
-  <div class="annual-metrics">
-    {view.rows.map(row => <section class="annual-metric" data-annual-metric={row.metric} data-comparison={row.comparisonStatus}>
-      <div class="annual-row-heading"><h4>{row.label}</h4><span>{row.comparison}</span></div>
-      <dl class="annual-values">
-        <div><dt>{t('current')} · {view.currentPeriod}<small>{t('fact')}</small></dt><dd data-annual-current>{row.current}<span>CNY</span></dd></div>
-        <div><dt>{t('previous')} · {view.previousPeriod}<small>{t('fact')}</small></dt><dd data-annual-previous>{row.previous}<span>CNY</span></dd></div>
-        <div class="annual-derived"><dt>{t('growth')}<small>{t('derived')} · {t('rounded')}</small></dt><dd data-annual-growth>{row.growth}</dd></div>
-      </dl>
-      {row.reason && <p class="annual-open-issue">{row.reason}</p>}
-      <details class="annual-row-details">
-        <summary>{t('details')}</summary>
-        <dl class="annual-detail-list"><dt>{t('original')} · {view.previousPeriod}</dt><dd>{row.original} CNY</dd><dt>{t('change')} · {t('derived')}</dt><dd>{row.change} CNY</dd><dt>{t('exactGrowth')}</dt><dd>{row.exactGrowth}</dd></dl>
-        {row.formula && <p class="annual-formula"><code>{row.formula}</code></p>}
-        {row.changeFormula && <p class="annual-formula"><code>{row.changeFormula}</code></p>}
-        <ul class="annual-facts">{row.facts.map(fact => <li><strong>{fact.period} · {fact.sourceAmount}</strong><span>{fact.basis}</span><span>{t('source')}: {fact.sourceId}</span></li>)}</ul>
-      </details>
-    </section>)}
-  </div>
+  {view.rows.length > 0 && <>
+    <p class="table-scroll-hint">{t('scroll')}</p>
+    <div class="annual-table-scroll" role="region" aria-label={t('tableLabel')} tabindex="0">
+      <table class="annual-table">
+        <caption>{view.company} · {view.currentPeriod} / {view.previousPeriod} · CNY</caption>
+        <thead><tr><th scope="col">{t('metric')}</th><th scope="col">{view.currentPeriod}<small>{t('current')} · {t('fact')}</small></th><th scope="col">{view.previousPeriod}<small>{t('previous')} · {t('fact')}</small></th><th scope="col">{t('growth')}<small>{t('derived')} · {t('rounded')}</small></th></tr></thead>
+        {view.rows.map(row => <tbody data-annual-metric={row.metric} data-comparison={row.comparisonStatus}>
+          <tr class="annual-value-row"><th scope="row"><h4>{row.label}</h4><span>{row.comparison}</span></th><td data-annual-current>{row.current}</td><td data-annual-previous>{row.previous}</td><td data-annual-growth>{row.growth}</td></tr>
+          <tr class="annual-detail-row"><td colspan="4">
+            {row.reason && <p class="annual-open-issue">{row.reason}</p>}
+            <details class="annual-row-details">
+              <summary>{t('details')}<span class="sr-only"> · {row.label}</span></summary>
+              <dl class="annual-detail-list"><dt>{t('original')} · {view.previousPeriod}</dt><dd>{row.original} CNY</dd><dt>{t('change')} · {t('derived')}</dt><dd>{row.change} CNY</dd><dt>{t('exactGrowth')}</dt><dd>{row.exactGrowth}</dd></dl>
+              {row.formula && <p class="annual-formula"><code>{row.formula}</code></p>}
+              {row.changeFormula && <p class="annual-formula"><code>{row.changeFormula}</code></p>}
+              <ul class="annual-facts">{row.facts.map(fact => <li><strong>{fact.period} · {fact.sourceAmount}</strong><span>{fact.basis}</span><span>{t('source')} · {fact.sourceId}</span></li>)}</ul>
+            </details>
+          </td></tr>
+        </tbody>)}
+      </table>
+    </div>
+  </>}
   {view.rows.some(row => row.comparisonStatus === 'comparable') && <p class="annual-comparison-note">{t('comparisonNote')}</p>}
   <details class="annual-checks"><summary>{t('checks')}</summary>
     {view.checks.length ? <ul>{view.checks.map(check => <li data-check-status={check.status}><strong>{check.result}</strong><span>{check.label}{check.metric ? ` · ${check.metric}` : ''}</span></li>)}</ul> : <p>{t('noChecks')}</p>}

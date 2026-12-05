@@ -19,31 +19,20 @@ const retrieval = [
 ] as const;
 ---
 <div class="home">
-  <section class="hero wrap">
-    <div class="hero-copy">
-      <p class="eyebrow"><span class="status-dot"></span>{t(locale, 'hero.eyebrow')}</p>
-      <h1>{t(locale, 'hero.title1')}<br /><em>{t(locale, 'hero.title2')}</em></h1>
-      <p class="hero-description">{t(locale, 'hero.body')}</p>
-      <div class="hero-actions"><a class="button primary" href="#examples">{t(locale, 'hero.primary')} <span aria-hidden="true">↘</span></a><a class="text-link" href={pathFor(locale, 'docs')}>{t(locale, 'hero.secondary')} <span aria-hidden="true">→</span></a></div>
-      <p class="hero-note">{t(locale, 'hero.note')}</p>
-    </div>
-    <div class="hero-ledger" aria-hidden="true">
-      <div class="ledger-heading"><span>{t(locale, 'ledger.disclosure')}</span><span class="ledger-stamp">{t(locale, 'ledger.verified')}</span></div>
-      <div class="ledger-rule"></div>
-      <div class="ledger-issuer"><span>600519 · FY2024</span><strong>贵州茅台</strong><span>{t(locale, 'ledger.report')}</span></div>
-      <div class="ledger-number">170,899,152,276<span>.34</span></div>
-      <div class="ledger-unit">{t(locale, 'ledger.revenue')}</div>
-      <div class="ledger-evidence"><span class="evidence-check">✓</span><div><strong>{t(locale, 'ledger.page')}</strong><span>{t(locale, 'ledger.date')}</span></div><svg width="38" height="30" viewBox="0 0 38 30" fill="none"><path d="m2 24 9-9 6 4L34 3M22 3h12v12" stroke="currentColor" stroke-width="1.5"/></svg></div>
-      <div class="ledger-bottom"><span>{t(locale, 'ledger.pinned')}</span><span>5299f494…f4a30</span></div>
-      <span class="ledger-tab">{t(locale, 'ledger.path')}</span>
-    </div>
-  </section>
-
-  <div class="scope-strip wrap" aria-label={t(locale, 'scope.label')}>
-    <div><strong>06</strong><span>{t(locale, 'scope.reports')}</span></div>
-    <div><strong>03</strong><span>{t(locale, 'scope.issuers')}</span></div>
-    <div><strong>03</strong><span>{t(locale, 'scope.metrics')}<small>{t(locale, 'scope.caption')}</small></span></div>
-  </div>
+  <header class="workspace-intro wrap">
+    <div><p class="eyebrow">{t(locale, 'hero.eyebrow')}</p><h1>{t(locale, 'hero.title1')}</h1><p class="hero-description">{t(locale, 'hero.body')}</p></div>
+    <div class="workspace-scope" aria-label={t(locale, 'scope.label')}><p>{t(locale, 'hero.note')}</p><dl><div><dt>{t(locale, 'scope.reports')}</dt><dd>06</dd></div><div><dt>{t(locale, 'scope.issuers')}</dt><dd>03</dd></div><div><dt>{t(locale, 'scope.metrics')}</dt><dd>03</dd></div></dl></div>
+  </header>
+  <div class="workspace wrap">
+    <aside class="workspace-index"><p class="eyebrow">{t(locale, 'workspace.index')}</p><nav aria-label={t(locale, 'workspace.index')}>
+      <a href="#annual-brief"><span>01</span>{t(locale, 'nav.annual')}</a>
+      <a href="#examples"><span>02</span>{t(locale, 'workspace.questions')}</a>
+      <a href="#agent-experiments"><span>03</span>{t(locale, 'nav.agents')}</a>
+      <a href="#evaluation"><span>04</span>{t(locale, 'nav.evaluation')}</a>
+      <a href="#method"><span>05</span>{t(locale, 'nav.method')}</a>
+    </nav><a class="workspace-docs" href={pathFor(locale, 'docs')}>{t(locale, 'hero.secondary')} ↗</a><p class="workspace-note">{t(locale, 'workspace.note')}</p></aside>
+    <div class="workspace-content">
+    <AnnualBrief locale={locale} />
 
   <section id="examples" class="section wrap examples-section">
     <div class="section-intro"><p class="eyebrow">{t(locale, 'section.replay')}</p><h2>{t(locale, 'replay.title')}</h2><p>{t(locale, 'replay.body')}</p></div>
@@ -51,9 +40,24 @@ const retrieval = [
     <EvidenceReplay locale={locale} />
   </section>
 
-  <AnnualBrief locale={locale} />
-
   <AgentShowcase locale={locale} />
+
+  <section id="evaluation" class="section wrap evaluation-section">
+    <div class="section-intro"><p class="eyebrow">{t(locale, 'section.evaluation')}</p><h2>{t(locale, 'evaluation.title')}</h2><p>{t(locale, 'evaluation.body')}</p></div>
+    <AgentComparison locale={locale} />
+    <details class="historical-details"><summary>{t(locale, 'comparison.older')}</summary>
+    <div class="metric-grid historical-metrics">{metrics.map(metric => <div class="metric"><strong>{metric.value}</strong><h3>{t(locale, metric.title)}</h3><p>{t(locale, metric.note)}</p></div>)}</div>
+    <div class="experiment-grid">
+      <div class="retrieval-panel">
+        <h3>{t(locale, 'evaluation.retrieval')}</h3><p class="sample-note">{t(locale, 'evaluation.sample')}</p>
+        <div class="retrieval-head"><span></span><span>{t(locale, 'evaluation.metric')}</span><span>{t(locale, 'evaluation.mrr')}</span></div>
+        {retrieval.map(row => <div class:list={['retrieval-row', { 'is-primary': row.primary }]}><div><span>{t(locale, row.label)}</span>{row.primary && <small>{t(locale, 'evaluation.default')}</small>}<div class="bar-track" aria-hidden="true"><span style={`width:${row.percent}`}></span></div></div><strong>{row.recall}</strong><span>{row.mrr}</span></div>)}
+        <p class="panel-conclusion">{t(locale, 'evaluation.conclusion')}</p>
+      </div>
+      <aside class="model-note"><span class="note-mark" aria-hidden="true">↗</span><p class="eyebrow">QWEN2.5-0.5B / CPU</p><h3>{t(locale, 'evaluation.model.title')}</h3><p>{t(locale, 'evaluation.model.body')}</p><a class="text-link" href={pathFor(locale, 'docs/a-share-models')}>{t(locale, 'evaluation.details')} →</a></aside>
+    </div>
+    </details>
+  </section>
 
   <section id="method" class="method-section">
     <div class="wrap section">
@@ -66,25 +70,11 @@ const retrieval = [
     </div>
   </section>
 
-  <section id="evaluation" class="section wrap evaluation-section">
-    <div class="section-intro"><p class="eyebrow">{t(locale, 'section.evaluation')}</p><h2>{t(locale, 'evaluation.title')}</h2><p>{t(locale, 'evaluation.body')}</p></div>
-    <AgentComparison locale={locale} />
-    <h3 class="historical-heading">{t(locale, 'comparison.older')}</h3>
-    <div class="metric-grid historical-metrics">{metrics.map(metric => <div class="metric"><strong>{metric.value}</strong><h3>{t(locale, metric.title)}</h3><p>{t(locale, metric.note)}</p></div>)}</div>
-    <div class="experiment-grid">
-      <div class="retrieval-panel">
-        <h3>{t(locale, 'evaluation.retrieval')}</h3><p class="sample-note">{t(locale, 'evaluation.sample')}</p>
-        <div class="retrieval-head"><span></span><span>{t(locale, 'evaluation.metric')}</span><span>{t(locale, 'evaluation.mrr')}</span></div>
-        {retrieval.map(row => <div class:list={['retrieval-row', { 'is-primary': row.primary }]}><div><span>{t(locale, row.label)}</span>{row.primary && <small>{t(locale, 'evaluation.default')}</small>}<div class="bar-track" aria-hidden="true"><span style={`width:${row.percent}`}></span></div></div><strong>{row.recall}</strong><span>{row.mrr}</span></div>)}
-        <p class="panel-conclusion">{t(locale, 'evaluation.conclusion')}</p>
-      </div>
-      <aside class="model-note"><span class="note-mark" aria-hidden="true">↗</span><p class="eyebrow">QWEN2.5-0.5B / CPU</p><h3>{t(locale, 'evaluation.model.title')}</h3><p>{t(locale, 'evaluation.model.body')}</p><a class="text-link" href={pathFor(locale, 'docs/a-share-models')}>{t(locale, 'evaluation.details')} →</a></aside>
-    </div>
-  </section>
-
   <section class="scope-section"><div class="wrap section">
     <div class="section-intro"><p class="eyebrow">{t(locale, 'section.scope')}</p><h2>{t(locale, 'scope.title')}</h2></div>
     <div class="scope-grid"><div><span class="scope-symbol" aria-hidden="true">＋</span><h3>{t(locale, 'scope.supported')}</h3><p>{t(locale, 'scope.supported.body')}</p></div><div><span class="scope-symbol" aria-hidden="true">／</span><h3>{t(locale, 'scope.limits')}</h3><p>{t(locale, 'scope.limits.body')}</p></div></div>
     <div class="docs-callout"><div><h3>{t(locale, 'scope.documents')}</h3><p>{t(locale, 'scope.documents.body')}</p></div><a class="button primary" href={pathFor(locale, 'docs')}>{t(locale, 'scope.documents.link')} →</a></div>
   </div></section>
+    </div>
+  </div>
 </div>

@@ -4,8 +4,8 @@
 
 The default financial engine remains stateless and deterministic. Optional model
 review uses actual LangChain model/tool calls and a LangGraph worker/verifier
-workflow. This is an engineering experiment on the existing fixed corpus, not a
-customer deployment or a claim that multiple agents improve financial accuracy.
+workflow. The experiment checks engineering behavior on the existing fixed corpus.
+Financial accuracy gains and customer deployment each require separate evaluation.
 
 ## Execute a review
 
@@ -33,17 +33,17 @@ zero-argument read-only evidence tool once. The verifier receives the proposal
 as untrusted data and reads the evidence independently. A final structured claim
 must match the source-backed amount, metric, fiscal year, unit and evidence hash.
 Source bytes and cutoff are revalidated on every tool read and before returning.
-The returned number always comes from the deterministic engine, never model arithmetic.
-The verifier is a separate context, not an independent human reviewer or necessarily
-a different model; correlated errors remain possible.
+The deterministic engine computes the returned number.
+The verifier uses a separate context and may use the same model as the worker.
+Correlated errors remain possible. Independent human review requires a separate step.
 
 There are at most two role pairs and two model calls per role (eight calls total).
-Malformed calls/claims and source changes refuse; a verifier disagreement permits
+Malformed calls/claims and source changes refuse. A verifier disagreement permits
 one new proposal attempt. Exhaustion returns `agent_verification_failed` without
-an answer. `reported_token_stop` is an observed-usage threshold checked after a
-role, not a prepaid hard token cap: it can overshoot and provider usage can be
+an answer. `reported_token_stop` checks reported usage after a
+role completes. Usage can exceed the threshold, and provider accounting can be
 missing. `usage_complete` makes missing accounting visible. Trusted custom models
-and evidence callbacks must enforce their own timeout; the loopback factory bounds
+and evidence callbacks must enforce their own timeout. The loopback factory bounds
 model requests. Source I/O is synchronous, without a whole-workflow wall-clock deadline.
 
 ## Reproduce comparisons
@@ -58,17 +58,17 @@ uv run python -m financial_report_rag.agent_evaluate /external/source-gold.json 
 
 Use `uv run --group autogen python -m financial_report_rag.agent_evaluate`
 with `--framework autogen` for the isolated archived-framework comparison. Both
-variants run the same selected cases and current deterministic baseline; `--limit`
+variants run the same selected cases and current deterministic baseline. `--limit`
 selects the first N case IDs and records them. Output directories must be new,
 absolute and outside the checkout. The result preserves case/input hashes, source
 revision, per-case failures, exact numeric and citation-metadata checks, p50/p95
 latency, model calls, reported tokens and missing-usage indicators. Optional audit
-callbacks save raw model responses beside the private results; public answers and
+callbacks save raw model responses beside the private results. Public answers and
 audit event summaries contain no raw model transcript or local source paths.
-No measured improvement or monetary cost is inferred from token counts. A label
-set available during development is not an independent benchmark.
+Improvement and monetary cost require separate measurements. This label set was
+available during development. An independent benchmark requires separately held-out labels.
 
-For conversation evaluation:
+Run the conversation evaluation with the following command.
 
 ```sh
 uv run python -m financial_report_rag.memory_evaluate \
@@ -78,6 +78,7 @@ uv run python -m financial_report_rag.memory_evaluate \
 
 This uses 24 developer/Agent-authored two-turn conversations. It compares declared
 slot/action expectations, stateless behavior and the explicit canonical engine's
-numeric/citation projection. Agreement with that engine is not independent accuracy.
-Reset clears active context, not historical checkpoints; see the retention and
+numeric/citation projection. These results measure engine agreement. Independent
+accuracy requires separate verification. Reset clears active context and retains
+historical checkpoints. See the retention and
 single-writer restrictions in the memory guide. Runtime databases stay outside Git.

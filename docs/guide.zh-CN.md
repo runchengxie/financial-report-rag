@@ -81,10 +81,10 @@ uv run python scripts/experiment.py retrieval \
 ```bash
 uv sync --locked --group browser
 uv run --group browser playwright install --with-deps chromium
-# 终端一：使用任务专属 DATA_ROOT 与空闲端口。
+# 终端一，使用任务专属 DATA_ROOT 与空闲端口。
 uv run streamlit run src/financial_report_rag/ui.py --server.headless true \
   --server.address 127.0.0.1 --server.port 18743
-# 终端二：产物必须在源代码仓库外。
+# 终端二，产物必须在源代码仓库外。
 uv run --group browser python scripts/browser_smoke.py \
   --url http://127.0.0.1:18743 \
   --artifacts "$DATA_ROOT/financial-report-rag/experiments/browser-smoke"

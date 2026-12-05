@@ -28,7 +28,7 @@ flowchart TD
 
 LangGraph coordinates the Apple evidence workflow. A-share execution uses pinned report profiles and Decimal directly. Report hashes, publication metadata and physical PDF page numbers accompany the evidence. The corpus covers Apple FY2024 and six A-share annual reports for 贵州茅台, 美的集团 and 宁德时代, FY2023/FY2024. Supported profit definitions are explicit. Report acquisition, indexes and databases reside under the external data root. Rules and BM25 are the defaults. The optional local planner must agree with a supported rule intent. RAGFlow is an optional adapter with mock coverage and a future live-service check.
 
-The public website replays recorded outcomes. The local Streamlit application executes the questions. Optional local session memory and two-agent review are implemented; see [implementation and reproducible experiments](https://github.com/runchengxie/financial-report-rag/blob/main/docs/agent-collaboration.md). The proposals below describe pilot acceptance; engineering cases and local-model measurements do not replace independent human acceptance.
+The public website replays recorded outcomes. The local Streamlit application executes the questions. Optional local session memory and two-agent review are implemented. See [implementation and reproducible experiments](https://github.com/runchengxie/financial-report-rag/blob/main/docs/agent-collaboration.md). The proposals below describe pilot acceptance. Engineering cases and local-model measurements have recorded results, while independent human acceptance remains pending.
 
 ## Ten-minute demonstration
 
@@ -45,13 +45,13 @@ uv run streamlit run src/financial_report_rag/ui.py --server.address 127.0.0.1 -
 
 | Time | Action | Evidence to show |
 | --- | --- | --- |
-| 0–2 min | Explain scope and run the synthetic CLI demo | Fictional Orbit Widgets, USD 100 million to 125 million, 25.00% growth |
-| 2–5 min | In Streamlit select A-share, 贵州茅台, FY2024, load the report and ask 贵州茅台2024财年营业收入 | Source-backed result, source table scale and normalized amount |
-| 5–7 min | Open the source excerpt and calculation details | Report hash, physical PDF page, period and publication metadata |
-| 7–9 min | Ask revenue with a cutoff before publication, restore an eligible cutoff, then separately ask 贵州茅台2024财年净利润 | Temporal refusal and clarification of the profit definition |
-| 9–10 min | Review acceptance table and independent-run materials | Measured results, pending decisions and next owner |
+| 0 to 2 min | Explain scope and run the synthetic CLI demo | Fictional Orbit Widgets, USD 100 million to 125 million, 25.00% growth |
+| 2 to 5 min | In Streamlit select A-share, 贵州茅台, FY2024, load the report and ask 贵州茅台2024财年营业收入 | Source-backed result, source table scale and normalized amount |
+| 5 to 7 min | Open the source excerpt and calculation details | Report hash, physical PDF page, period and publication metadata |
+| 7 to 9 min | Ask revenue with a cutoff before publication, restore an eligible cutoff, then separately ask 贵州茅台2024财年净利润 | Temporal refusal and clarification of the profit definition |
+| 9 to 10 min | Review acceptance table and independent-run materials | Measured results, pending decisions and next owner |
 
-If the verified corpus is unavailable, demonstrate the synthetic path and recorded replay, and record the real-report segment as pending. The intent command exercises 67 developer-authored cases. The session demonstrates supported cases rather than estimating population accuracy.
+If the verified corpus is unavailable, demonstrate the synthetic path and recorded replay, and record the real-report segment as pending. The intent command exercises 67 developer-authored cases. The session demonstrates supported cases. Population accuracy requires a suitable sampling design.
 
 ## Acceptance matrix
 
